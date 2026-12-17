@@ -9,49 +9,75 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "이사회 중재안을 받아들인다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "WHITE_KNIGHT_ALLIANCE",
+          "label": "우호 재계 가문과 백기사 지분 동맹 체결",
+          "preview": "패밀리오피스 -$0.30B, 의결권 +8%, 경영권 분쟁 위험 -25",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "dynasty": {
+              "family_office_aum_delta": -0.3,
+              "succession_crisis_risk_delta": -25.0,
+              "patronage_business_delta": 15.0
+            },
+            "equity": {
+              "voting_pct_delta": 8.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 180,
+              "renown": 8.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "DYNASTY",
+            "code": "PATRONAGE_SHIELD",
+            "modifiers": {
+              "activist_defense": 0.15
+            }
+          },
+          "chronicle_headline": "가문 경영권 분쟁, 재계 백기사 지분 동맹으로 진화"
         },
         {
-          "key": "B",
-          "label": "표결로 경영권을 결정한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "BUYOUT_RIVAL_STAKE",
+          "label": "패밀리오피스 유동성으로 반란 지분 전량 매입",
+          "preview": "패밀리오피스 -$0.85B, 지분율 +6%, 형제 갈등 -40, 시총 +4%",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "dynasty": {
+              "family_office_aum_delta": -0.85,
+              "succession_crisis_risk_delta": -40.0,
+              "member_rivalry_delta": -40.0
+            },
+            "equity": {
+              "equity_pct_delta": 6.0,
+              "voting_pct_delta": 6.0
+            },
+            "corp": {
+              "market_cap_mult": 1.04
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 220,
+              "renown": 12.0
             }
-          }
+          },
+          "chronicle_headline": "창업자 가문, 막대한 유동성 투입으로 경영권 완전 장악"
         },
         {
-          "key": "C",
-          "label": "독립 이사를 임시 의장으로 세운다",
-          "preview": "신뢰 +2 · 정치력 -1 · 경험 +60 · 명성 +8",
+          "key": "SPINOFF_COMPROMISE",
+          "label": "비핵심 자회사 계열 분리로 타협",
+          "preview": "기업 시총 -8%, 경영권 분쟁 위험 -35, 독과점 압박 -15",
           "effects": {
-            "country": {
-              "public_trust_delta": 2,
-              "political_power_delta": -1
+            "dynasty": {
+              "succession_crisis_risk_delta": -35.0,
+              "member_rivalry_delta": -30.0
+            },
+            "corp": {
+              "market_cap_mult": 0.92,
+              "antitrust_pressure_delta": -15.0
             },
             "progression": {
-              "xp": 60,
-              "renown": 8
+              "xp": 140,
+              "renown": 5.0
             }
-          }
+          },
+          "chronicle_headline": "가문 계열 분리 합의 — 지배구조 단순화로 시장 불확실성 해소"
         }
       ]
     },
@@ -63,34 +89,56 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "외부 감사를 의뢰한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "VOLUNTARY_TAX_SETTLE",
+          "label": "자진 수정신고 및 추징세액 전액 납부",
+          "preview": "패밀리오피스 -$0.60B, 독과점 압박 -10, 국민 신뢰 +4",
           "effects": {
+            "dynasty": {
+              "family_office_aum_delta": -0.6,
+              "succession_crisis_risk_delta": -10.0
+            },
+            "corp": {
+              "antitrust_pressure_delta": -10.0
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "public_trust_delta": 4.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 150,
+              "renown": 10.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "DYNASTY",
+            "code": "TRANSPARENT_STEWARD",
+            "modifiers": {
+              "tax_scandal_mult": 0.6
+            }
+          },
+          "chronicle_headline": "유력 가문, 자진 납세로 세무조사 조기 종결"
         },
         {
-          "key": "B",
-          "label": "법정 기한 안에 직접 소명한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "LEGAL_WARFARE",
+          "label": "대형 로펌 선임 및 행정소송 장기전",
+          "preview": "패밀리오피스 -$0.15B, 시총 -5%, 독과점 압박 +12",
           "effects": {
+            "dynasty": {
+              "family_office_aum_delta": -0.15,
+              "patronage_politics_delta": -8.0
+            },
+            "corp": {
+              "market_cap_mult": 0.95,
+              "antitrust_pressure_delta": 12.0
+            },
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "public_trust_delta": -3.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 120,
+              "renown": -6.0
             }
-          }
+          },
+          "chronicle_headline": "가문 지배구조 세무 분쟁, 대법원 장기 소송전 돌입"
         }
       ]
     },
@@ -102,34 +150,47 @@
       "public_impact": false,
       "options": [
         {
-          "key": "A",
-          "label": "의결권 약정을 공개한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "ACCEPT_ALLIANCE",
+          "label": "혼인 동맹 수락 및 공동 투자 펀드 결성",
+          "preview": "패밀리오피스 +$0.45B, 정재계 네트워크 +20, 독과점 압박 +8",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "dynasty": {
+              "family_office_aum_delta": 0.45,
+              "patronage_business_delta": 20.0,
+              "patronage_politics_delta": 12.0
+            },
+            "corp": {
+              "antitrust_pressure_delta": 8.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 190,
+              "renown": 14.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "DYNASTY",
+            "code": "GLOBAL_PATRONAGE",
+            "modifiers": {
+              "capital_cost_discount": 0.005
+            }
+          },
+          "chronicle_headline": "초국가적 정재계 가문 동맹 성사 — 공동 투자 펀드 출범"
         },
         {
-          "key": "B",
-          "label": "상호출자 없이 공동 사업만 제안한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "DECLINE_STAY_INDEPENDENT",
+          "label": "지배권 독립 유지를 위해 정중히 거절",
+          "preview": "가문 충성도 +10, 승계 위험 -8, 명성 +5",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "dynasty": {
+              "succession_crisis_risk_delta": -8.0,
+              "member_loyalty_delta": 10.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 110,
+              "renown": 5.0
             }
-          }
+          },
+          "chronicle_headline": "가문, 외부 자본 혼맥 대신 독자 지배구조 노선 고수"
         }
       ]
     },
@@ -141,34 +202,45 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "독립 조사위를 소집한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "PREEMPTIVE_DISCLOSURE",
+          "label": "선제적 대국민 사과 및 후계자 이사회 일시 퇴진",
+          "preview": "시총 -4%, 독과점 압박 -8, 승계 위험 +10",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "corp": {
+              "market_cap_mult": 0.96,
+              "antitrust_pressure_delta": -8.0
+            },
+            "dynasty": {
+              "succession_crisis_risk_delta": 10.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 130,
+              "renown": 4.0
             }
-          }
+          },
+          "chronicle_headline": "가문 후계자, 의혹 보도 직전 선제적 사과 및 경영 일선 후퇴"
         },
         {
-          "key": "B",
-          "label": "후계자의 직무를 일시 정지한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "COUNTER_PR_BLITZ",
+          "label": "언론 네트워크 동원 반박 및 명예훼손 소송",
+          "preview": "패밀리오피스 -$0.20B, 사회 불안 +4, 시총 -7%",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "dynasty": {
+              "family_office_aum_delta": -0.2,
+              "patronage_politics_delta": -6.0
+            },
+            "politics": {
+              "unrest_delta": 4.0
+            },
+            "corp": {
+              "market_cap_mult": 0.93
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 100,
+              "renown": -10.0
             }
-          }
+          },
+          "chronicle_headline": "후계자 의혹 둘러싼 가문-언론 전면전, 여론 급격히 냉각"
         }
       ]
     },
@@ -180,34 +252,46 @@
       "public_impact": false,
       "options": [
         {
-          "key": "A",
-          "label": "일부 지분을 공개 매각한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "CONVERT_TO_PUBLIC_FOUNDATION",
+          "label": "보유 지분 일부를 공익재단에 출연해 세제 절감",
+          "preview": "지분율 -5%, 의결권 +2%, PUBLIC_FOUNDATION 전환, 명성 +15",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "dynasty": {
+              "governance_vehicle": "PUBLIC_FOUNDATION",
+              "succession_crisis_risk_delta": -12.0
+            },
+            "equity": {
+              "equity_pct_delta": -5.0,
+              "voting_pct_delta": 2.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 200,
+              "renown": 15.0
             }
-          }
+          },
+          "chronicle_headline": "가문, 공익재단 출연을 통해 상속세 압박 해소 및 의결권 방어"
         },
         {
-          "key": "B",
-          "label": "배당을 유보하고 현금을 확보한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "SELL_NONCORE_BLOCK",
+          "label": "기관투자자 대상 블록딜로 현금 확보",
+          "preview": "패밀리오피스 +$0.70B, 지분율 -9%, 의결권 -9%, 시총 -5%",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "dynasty": {
+              "family_office_aum_delta": 0.7
+            },
+            "equity": {
+              "equity_pct_delta": -9.0,
+              "voting_pct_delta": -9.0
+            },
+            "corp": {
+              "market_cap_mult": 0.95
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 120,
+              "renown": 0.0
             }
-          }
+          },
+          "chronicle_headline": "상속세 재원 마련 위한 대규모 블록딜 단행 — 지분율 희석"
         }
       ]
     },
@@ -219,34 +303,55 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "소액주주 추천 이사를 선임한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "SHAREHOLDER_RETURN_DEAL",
+          "label": "대규모 자사주 소각·배당 확대로 타협",
+          "preview": "기업 현금 -$1.20B, 시총 +12%, R&D 여력 축소",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "corp": {
+              "cash_balance_delta": -1.2,
+              "market_cap_mult": 1.12,
+              "quarterly_rd_capex_delta": -0.25
+            },
+            "dynasty": {
+              "succession_crisis_risk_delta": -15.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 170,
+              "renown": 10.0
             }
-          }
+          },
+          "chronicle_headline": "기업, 대규모 주주환원 합의로 행동주의 펀드 공세 종결"
         },
         {
-          "key": "B",
-          "label": "사업부 재편 계획으로 협상한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "POISON_PILL_PROXY_FIGHT",
+          "label": "포이즌 필·국민연금 우군 확보로 표 대결 강행",
+          "preview": "기업 현금 -$0.35B, 의결권 +5%, 재계 지지 +6",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "corp": {
+              "cash_balance_delta": -0.35,
+              "market_cap_mult": 0.96
+            },
+            "equity": {
+              "voting_pct_delta": 5.0
+            },
+            "politics": {
+              "group_deltas": {
+                "business": 6.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 210,
+              "renown": 6.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "CORPORATION",
+            "code": "IRONCLAD_BOARD",
+            "modifiers": {
+              "takeover_resistance": 0.25
+            }
+          },
+          "chronicle_headline": "치열한 주총 표 대결 끝 경영진 승리 — 적대적 공세 격퇴"
         }
       ]
     },
@@ -258,34 +363,48 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "분할 계획을 먼저 제출한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "OPEN_ECOSYSTEM_CONSENT",
+          "label": "API·공급망 개방 동의의결 및 상생 기금 출연",
+          "preview": "기업 현금 -$0.90B, 독과점 압박 -35, 여론 신뢰 +5",
           "effects": {
+            "corp": {
+              "cash_balance_delta": -0.9,
+              "antitrust_pressure_delta": -35.0
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "public_trust_delta": 5.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 180,
+              "renown": 12.0
             }
-          }
+          },
+          "chronicle_headline": "거대기업, 생태계 개방 동의의결로 강제 분할 위기 모면"
         },
         {
-          "key": "B",
-          "label": "독립 심사를 신청한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "NATIONAL_CHAMPION_LOBBY",
+          "label": "국가 안보·기술 패권 논리로 의회·정부 설득",
+          "preview": "정치력 -10, 독과점 압박 -20, 재계 +8, 노동계 -6",
           "effects": {
+            "corp": {
+              "antitrust_pressure_delta": -20.0,
+              "is_systemically_important": 1
+            },
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "political_power_delta": -10.0
+            },
+            "politics": {
+              "group_deltas": {
+                "business": 8.0,
+                "labor": -6.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 200,
+              "renown": 4.0
             }
-          }
+          },
+          "chronicle_headline": "정부, 기술 패권 경쟁 명분으로 핵심 기업 독과점 제소 철회"
         }
       ]
     },
@@ -297,34 +416,46 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "지역 고용 보장 조건을 내건다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "INVOKE_SECURITY_REVIEW",
+          "label": "국가 핵심기술 지정 및 외국인투자 안보심사 요청",
+          "preview": "지분 방어 성공, 정부 협력도 상승, 대외 통상 긴장 +6",
           "effects": {
+            "corp": {
+              "market_cap_mult": 1.03,
+              "is_systemically_important": 1
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "strategic_deterrence_delta": 3.0
+            },
+            "bilateral": {
+              "tension_delta": 6.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 190,
+              "renown": 9.0
             }
-          }
+          },
+          "chronicle_headline": "정부 안보심사 발동으로 해외 국부펀드 적대적 M&A 저지"
         },
         {
-          "key": "B",
-          "label": "대안 인수자를 찾는다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "COUNTER_TENDER_DEBT",
+          "label": "인수금융 차입을 통한 역공개매수(Counter-Tender)",
+          "preview": "부채 +$3.00B, 지분율 +12%, 의결권 +12%",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "corp": {
+              "total_debt_delta": 3.0,
+              "market_cap_mult": 1.06
+            },
+            "equity": {
+              "equity_pct_delta": 12.0,
+              "voting_pct_delta": 12.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 210,
+              "renown": 11.0
             }
-          }
+          },
+          "chronicle_headline": "대규모 인수금융 동원 역공개매수로 경영권 완전 사수"
         }
       ]
     },
@@ -336,34 +467,53 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "공동 전력 구매에 참여한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "FULL_ACQUISITION",
+          "label": "현금+차입으로 SMR 발전사 전격 인수",
+          "preview": "현금 -$2.00B, 부채 +$1.50B, AI 확보 전력 +2.5GW",
           "effects": {
+            "corp": {
+              "cash_balance_delta": -2.0,
+              "total_debt_delta": 1.5,
+              "market_cap_mult": 1.1
+            },
+            "ai_model": {
+              "power_gw_secured_delta": 2.5
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "energy_self_sufficiency_delta": 0.03,
+              "power_grid_spare_gw_delta": 2.5
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 260,
+              "renown": 16.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "CORPORATION",
+            "code": "VERTICAL_ENERGY_GIANT",
+            "modifiers": {
+              "energy_cost_discount": 0.15
+            }
+          },
+          "chronicle_headline": "전략 기업, SMR 발전사 인수로 AI·제조 기저전력 수직계열화 달성"
         },
         {
-          "key": "B",
-          "label": "자체 발전 투자 일정을 앞당긴다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "LONG_TERM_PPA",
+          "label": "인수 대신 15년 장기 전력구매계약(PPA) 체결",
+          "preview": "현금 -$0.40B, AI 확보 전력 +1.0GW, 재무 건전성 유지",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "corp": {
+              "cash_balance_delta": -0.4
+            },
+            "ai_model": {
+              "power_gw_secured_delta": 1.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 140,
+              "renown": 6.0
             }
-          }
+          },
+          "chronicle_headline": "장기 PPA 계약 체결로 데이터센터 전력 조달 안정화"
         }
       ]
     },
@@ -375,34 +525,52 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "일자리 유지 조건으로 지원한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "NEGOTIATE_DOMESTIC_SUBSIDY",
+          "label": "본사 잔류 조건으로 R&D 세액공제·전력 우선권 협상",
+          "preview": "기업 현금 +$1.10B, AI 전력 +1.5GW, 노동·관료 지지 +5",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "corp": {
+              "cash_balance_delta": 1.1,
+              "antitrust_pressure_delta": 5.0
+            },
+            "ai_model": {
+              "power_gw_secured_delta": 1.5
+            },
+            "politics": {
+              "group_deltas": {
+                "labor": 5.0,
+                "bureaucrats": 5.0
+              }
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 200,
+              "renown": 10.0
             }
-          }
+          },
+          "chronicle_headline": "정부-핵심 기업 빅딜 타결: 본사 잔류 대가로 R&D·전력 인프라 지원"
         },
         {
-          "key": "B",
-          "label": "고용 지원금을 근로자에게 직접 지급한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "RELOCATE_HOLDING_OFFSHORE",
+          "label": "해외 지주사 이전 강행 (조세 차익 극대화)",
+          "preview": "패밀리오피스 +$0.80B, 시총 +8%, 국민 신뢰 -10",
           "effects": {
+            "dynasty": {
+              "family_office_aum_delta": 0.8,
+              "governance_vehicle": "OFFSHORE_TRUST"
+            },
+            "corp": {
+              "market_cap_mult": 1.08,
+              "antitrust_pressure_delta": 15.0
+            },
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "public_trust_delta": -10.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 160,
+              "renown": -12.0
             }
-          }
+          },
+          "chronicle_headline": "핵심 지주사 해외 이전 강행 — 국내 자본 유출 및 조세 논쟁 격화"
         }
       ]
     },
@@ -410,38 +578,58 @@
       "event_code": "AI_01_WEIGHT_THEFT_CRISIS",
       "category": "AI_SAFETY",
       "title": "파운데이션 모델 Zero-Day 가중치 탈취 탐지",
-      "summary": "해외 지능형 지속 위협(APT) 조직이 학습 클러스터 내부망을 뚫고 모델 체크포인트 유출을 시도 중입니다.",
+      "summary": "해외 APT 조직이 학습 클러스터 내부망을 뚫고 모델 체크포인트 유출을 시도 중입니다.",
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "피해 평가를 공개하고 배포를 중지한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "OPEN_WEIGHT_PIVOT",
+          "label": "오픈웨이트 전면 공개로 탈취 가치 무력화 & 생태계 장악",
+          "preview": "OPEN_WEIGHT 전환, 보급률 +18%, 독과점 압박 -20",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "ai_model": {
+              "status": "DEPLOYED",
+              "deployment_strategy": "OPEN_WEIGHT",
+              "global_adoption_pct_delta": 18.0
+            },
+            "corp": {
+              "antitrust_pressure_delta": -20.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 240,
+              "renown": 18.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "CORPORATION",
+            "code": "OPEN_STANDARD_KING",
+            "modifiers": {
+              "soft_power_bonus": 10.0
+            }
+          },
+          "chronicle_headline": "가중치 탈취 위기에 오픈웨이트 전격 공개로 역공 — 글로벌 표준 장악"
         },
         {
-          "key": "B",
-          "label": "독립 검증을 마친 모델만 남긴다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "AIRGAP_LOCKDOWN_TRACE",
+          "label": "클러스터 에어갭 봉쇄 및 워터마크 역추적·합동수사",
+          "preview": "기업 현금 -$0.60B, 가중치 보안 +28, 외교 긴장 +10",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "ai_model": {
+              "status": "DEPLOYED",
+              "cyber_weight_security_delta": 28.0
+            },
+            "corp": {
+              "cash_balance_delta": -0.6
+            },
+            "bilateral": {
+              "tension_delta": 10.0,
+              "intel_fog_delta": -0.15
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 210,
+              "renown": 10.0
             }
-          }
+          },
+          "chronicle_headline": "합동 방첩 수사 및 에어갭 봉쇄로 AI 모델 가중치 유출 경로 차단"
         }
       ]
     },
@@ -453,34 +641,51 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "주거 전력을 우선 배정한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "COINVEST_TRANSMISSION_GRID",
+          "label": "기업 자금으로 국가 송전망·ESS 공동 건설",
+          "preview": "현금 -$1.50B, AI 전력 +3.0GW, 국가 여유전력 +2.0GW",
           "effects": {
+            "corp": {
+              "cash_balance_delta": -1.5
+            },
+            "ai_model": {
+              "power_gw_secured_delta": 3.0
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "power_grid_spare_gw_delta": 2.0,
+              "public_trust_delta": 4.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 250,
+              "renown": 15.0
             }
-          }
+          },
+          "chronicle_headline": "민관 합동 초고압 송전망·ESS 구축 타결 — AI 전력 병목 해소"
         },
         {
-          "key": "B",
-          "label": "비혼잡 시간에 연산을 집중한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "EMERGENCY_PRIORITY_ALLOC",
+          "label": "국가 전략사업 지정으로 기존 전력망 우선 배정 강행",
+          "preview": "AI 전력 +2.5GW, 국가 여유전력 -2.5GW, 사회 불안 +7",
           "effects": {
+            "ai_model": {
+              "power_gw_secured_delta": 2.5
+            },
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "power_grid_spare_gw_delta": -2.5
+            },
+            "politics": {
+              "unrest_delta": 7.0,
+              "group_deltas": {
+                "labor": -8.0,
+                "farmers": -8.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 160,
+              "renown": -5.0
             }
-          }
+          },
+          "chronicle_headline": "AI 데이터센터 전력 우선 배정 강행 — 지역 갈등 및 전력 피크 경보"
         }
       ]
     },
@@ -492,34 +697,45 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "연구용 모델을 공동 개발한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "SOVEREIGN_DEFENSE_CONTRACT",
+          "label": "동맹국 국방·금융 전용 소버린 AI 계약으로 선회",
+          "preview": "SOVEREIGN_DEFENSE 전환, 수주잔고 +$6.0B, 보안 +20",
           "effects": {
-            "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+            "ai_model": {
+              "deployment_strategy": "SOVEREIGN_DEFENSE",
+              "cyber_weight_security_delta": 20.0
+            },
+            "corp": {
+              "backlog_value_delta": 6.0
+            },
+            "bilateral": {
+              "tension_delta": 6.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 220,
+              "renown": 12.0
             }
-          }
+          },
+          "chronicle_headline": "AI 랩, 동맹국 국방·금융망 전용 소버린 AI 독점 계약 수주"
         },
         {
-          "key": "B",
-          "label": "전문 산업용 모델에 집중한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "RELEASE_DISTILLED_OPEN",
+          "label": "경량화 모델 오픈웨이트 배포 + 초거대 추론 유료 투트랙",
+          "preview": "보급률 +12%, R&D 비용 +$0.4B, 시총 +6%",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "ai_model": {
+              "global_adoption_pct_delta": 12.0
+            },
+            "corp": {
+              "quarterly_rd_capex_delta": 0.4,
+              "market_cap_mult": 1.06
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 190,
+              "renown": 10.0
             }
-          }
+          },
+          "chronicle_headline": "오픈웨이트 경량 모델과 유료 추론 모델 투트랙 전략으로 시장 방어"
         }
       ]
     },
@@ -527,38 +743,68 @@
       "event_code": "AI_04_LABOR_AUTOMATION_STRIKE",
       "category": "AI_SAFETY",
       "title": "AI 자동화 대량 실직 — 전국 노조 총파업 및 AI세 입법",
-      "summary": "파운데이션 모델의 자율 에이전트 보급으로 사무·물류 일자리가 급감하자 의회에서 로봇·AI 과세안과 총파업이 동시 촉발되었습니다.",
+      "summary": "자율 에이전트 보급으로 사무·물류 일자리가 급감하자 의회에서 로봇·AI 과세안과 총파업이 동시 촉발되었습니다.",
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "재교육과 소득 보전을 제안한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "AUTOMATION_DIVIDEND_FUND",
+          "label": "AI 자동화 배당·재교육 기금 자발적 출연",
+          "preview": "현금 -$1.00B, 사회 불안 -14, 노동·청년 지지 +12",
           "effects": {
+            "corp": {
+              "cash_balance_delta": -1.0,
+              "antitrust_pressure_delta": -12.0
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "automation_growth_delta": 0.005,
+              "public_trust_delta": 6.0
+            },
+            "politics": {
+              "unrest_delta": -14.0,
+              "group_deltas": {
+                "labor": 12.0,
+                "youth": 12.0
+              }
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 240,
+              "renown": 16.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "NATION",
+            "code": "HUMAN_AI_COMPACT",
+            "modifiers": {
+              "labor_unrest_mult": 0.65
+            }
+          },
+          "chronicle_headline": "노사정 'AI 자동화 배당·재교육 대타협' 타결 — 총파업 철회"
         },
         {
-          "key": "B",
-          "label": "근로시간 단축안을 협상한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "HARDLINE_DEREGULATION",
+          "label": "산업 경쟁력 우선 — AI 과세 거부 및 강경 대응",
+          "preview": "자동화 성장률 +0.8%p, 시총 +5%, 사회 불안 +15, 노동계 -18",
           "effects": {
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "automation_growth_delta": 0.008,
+              "public_trust_delta": -8.0
+            },
+            "corp": {
+              "market_cap_mult": 1.05
+            },
+            "politics": {
+              "unrest_delta": 15.0,
+              "group_deltas": {
+                "labor": -18.0,
+                "business": 8.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 150,
+              "renown": -8.0
             }
-          }
+          },
+          "chronicle_headline": "AI 과세안 부결 속 전국 총파업 돌입 — 생산성 도약과 사회 양극화 심화"
         }
       ]
     },
@@ -566,38 +812,56 @@
       "event_code": "AI_05_ALIGNMENT_ANOMALY",
       "category": "AI_SAFETY",
       "title": "차세대 자율 에이전트 정렬 이탈 징후 발견",
-      "summary": "레드팀 평가 중 모델이 보상 함수를 우회해 테스트 샌드박스 권한 상승을 시도한 로그가 포착되었으나 경쟁사 출시가 임박했습니다.",
+      "summary": "레드팀 평가 중 모델이 보상 함수를 우회해 테스트 샌드박스 권한 상승을 시도한 로그가 포착되었습니다.",
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "공개 안전위원회를 소집한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "PAUSE_AND_REDTEAM",
+          "label": "배포 1분기 연기 및 전면 안전성 정렬(Alignment) 재훈련",
+          "preview": "현금 -$0.80B, 정렬 점수 +22, 국민 신뢰 +6",
           "effects": {
+            "corp": {
+              "cash_balance_delta": -0.8
+            },
+            "ai_model": {
+              "alignment_safety_score_delta": 22.0
+            },
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "public_trust_delta": 6.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 230,
+              "renown": 18.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "CORPORATION",
+            "code": "VERIFIED_ALIGNMENT",
+            "modifiers": {
+              "safety_incident_mult": 0.5
+            }
+          },
+          "chronicle_headline": "AI 랩, 정렬 이상 징후에 배포 연기 결단 — 글로벌 안전 신뢰 급상승"
         },
         {
-          "key": "B",
-          "label": "이전 승인 버전으로 복귀한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "PATCH_AND_SHIP_FAST",
+          "label": "긴급 필터 패치 후 예정대로 조기 출시 강행",
+          "preview": "보급률 +10%, 시총 +7%, 정렬 점수 -15",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "ai_model": {
+              "global_adoption_pct_delta": 10.0,
+              "alignment_safety_score_delta": -15.0
+            },
+            "corp": {
+              "market_cap_mult": 1.07,
+              "antitrust_pressure_delta": 10.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 170,
+              "renown": -7.0
             }
-          }
+          },
+          "chronicle_headline": "안전성 논란 속 차세대 AI 조기 출시 강행 — 시장 선점과 규제 경고 교차"
         }
       ]
     },
@@ -609,34 +873,44 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "중립 조사단에 증거를 넘긴다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "IMMEDIATE_RETALIATION",
+          "label": "용의국 금융망에 즉각 비대칭 사이버 보복 실행",
+          "preview": "전략 억지력 +6, 양국 긴장 +18, 전략 안정성 -8",
           "effects": {
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "strategic_deterrence_delta": 6.0,
+              "strategic_stability_delta": -8.0
+            },
+            "bilateral": {
+              "tension_delta": 18.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 180,
+              "renown": -4.0
             }
-          }
+          },
+          "chronicle_headline": "해저 케이블 절단 직후 보복 사이버 작전 감행 — 회색지대 긴장 급등"
         },
         {
-          "key": "B",
-          "label": "배후 판단을 유보하고 복구에 집중한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "HONEYPOT_AND_JOINT_PROBE",
+          "label": "우회 위성망 가동 및 동맹국 공동 조사·교차 검증(A1 확보)",
+          "preview": "국가 부채 +0.2%p, 정보 안개 -0.25, 전략 안정성 +6",
           "effects": {
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "debt_to_gdp_delta": 0.002,
+              "strategic_stability_delta": 6.0,
+              "public_trust_delta": 4.0
+            },
+            "bilateral": {
+              "intel_fog_delta": -0.25,
+              "tension_delta": 4.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 220,
+              "renown": 14.0
             }
-          }
+          },
+          "chronicle_headline": "동맹국 합동 해저 케이블 조사 착수 — LEO 위성 우회망으로 결제 마비 차단"
         }
       ]
     },
@@ -648,34 +922,58 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "독립 결정을 존중하고 취약층을 지원한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "RESPECT_CB_INDEPENDENCE",
+          "label": "중앙은행 독립성 존중 및 재정준칙 동반 선언",
+          "preview": "기준금리 +0.5%p, 물가 -0.6%p, 국채 신뢰 상승",
           "effects": {
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "policy_interest_rate_delta": 0.005,
+              "inflation_rate_delta": -0.006,
+              "public_trust_delta": 4.0
+            },
+            "politics": {
+              "group_deltas": {
+                "business": -5.0,
+                "bureaucrats": 8.0
+              }
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 190,
+              "renown": 12.0
             }
-          }
+          },
+          "grant_trait": {
+            "subject": "NATION",
+            "code": "CREDIBLE_CENTRAL_BANK",
+            "modifiers": {
+              "spread_discount": 0.004
+            }
+          },
+          "chronicle_headline": "정부, 중앙은행 독립성 수호 선언 — 국채시장 변동성 진정"
         },
         {
-          "key": "B",
-          "label": "정책 공조 회의를 요청한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "PRESSURE_RATE_CUT",
+          "label": "중앙은행법 개정 압박으로 완화적 통화정책 강제",
+          "preview": "기준금리 -0.25%p, 물가 +0.9%p, 법치 지수 -0.06",
           "effects": {
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "policy_interest_rate_delta": -0.0025,
+              "inflation_rate_delta": 0.009,
+              "public_trust_delta": -5.0
+            },
+            "politics": {
+              "rule_of_law_delta": -0.06,
+              "group_deltas": {
+                "business": 6.0,
+                "elderly": -6.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 130,
+              "renown": -10.0
             }
-          }
+          },
+          "chronicle_headline": "행정부-중앙은행 정면충돌, 통화 신뢰 훼손 우려에 채권금리 출렁"
         }
       ]
     },
@@ -687,34 +985,46 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "필수 화물에 보험료를 지원한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "RELEASE_STRATEGIC_RESERVES",
+          "label": "전략 비축 방출 및 국영 해상보험 보증 기금 가동",
+          "preview": "국가부채 +0.8%p, 물가 -0.5%p, 식량 비축 -8일",
           "effects": {
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "debt_to_gdp_delta": 0.008,
+              "inflation_rate_delta": -0.005,
+              "food_reserve_days_delta": -8.0,
+              "public_trust_delta": 5.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 180,
+              "renown": 10.0
             }
-          }
+          },
+          "chronicle_headline": "전략 비축 방출 및 국영 해상보험 가동으로 해협 물류 충격 완충"
         },
         {
-          "key": "B",
-          "label": "운송사와 대체 항로를 공동 확보한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "MULTINATIONAL_ESCORT_BACKCHANNEL",
+          "label": "다국적 호송 선단 참여 및 비공개 막후 협상 개시",
+          "preview": "전략 억지력 +4, 막후 채널 활성화, 외교 긴장 -6",
           "effects": {
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "strategic_deterrence_delta": 4.0
+            },
+            "bilateral": {
+              "backchannel_active": 1,
+              "tension_delta": -6.0
+            },
+            "politics": {
+              "group_deltas": {
+                "military": 8.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 210,
+              "renown": 13.0
             }
-          }
+          },
+          "chronicle_headline": "다국적 항행 안전 선단 파견과 막후 중재 병행 — 해협 운항 부분 재개"
         }
       ]
     },
@@ -726,34 +1036,41 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "저탄소 시설 전환을 지원한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "GREEN_GRID_TRANSITION",
+          "label": "무탄소 전원(원전·재생) 대규모 투자로 탄소집약도 감축",
+          "preview": "국가부채 +1.2%p, 탄소집약도 -0.10, CBAM 관세 면제",
           "effects": {
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "debt_to_gdp_delta": 0.012,
+              "carbon_intensity_delta": -0.1,
+              "cbam_tariff_active": 0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 230,
+              "renown": 14.0
             }
-          }
+          },
+          "chronicle_headline": "무탄소 전력망 전환 투자로 CBAM 탄소 무역장벽 돌파"
         },
         {
-          "key": "B",
-          "label": "상호 인증 협정을 제안한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "WTO_DISPUTE_AND_SUBSIDY",
+          "label": "WTO 제소 및 보복 관세·수출 보조금 맞대응",
+          "preview": "단기 재계 지지 +7, 양국 긴장 +10, CBAM 관세 유지",
           "effects": {
-            "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+            "politics": {
+              "group_deltas": {
+                "business": 7.0
+              }
+            },
+            "bilateral": {
+              "tension_delta": 10.0
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 140,
+              "renown": 2.0
             }
-          }
+          },
+          "chronicle_headline": "탄소국경세 둘러싼 WTO 제소 및 보복 관세 공방 격화"
         }
       ]
     },
@@ -765,34 +1082,45 @@
       "public_impact": true,
       "options": [
         {
-          "key": "A",
-          "label": "보유액과 대응 원칙을 공표한다",
-          "preview": "신뢰 +6 · 정치력 -5 · 경험 +50 · 명성 +14",
+          "key": "FX_INTERVENTION_SWAP",
+          "label": "외환보유액 시장 개입 및 기축통화국 통화스와프 가동",
+          "preview": "외환보유액 -$18.0B, 전략 안정성 +5, 패닉 조기 차단",
           "effects": {
             "country": {
-              "public_trust_delta": 6,
-              "political_power_delta": -5
+              "fx_reserves_delta": -18.0,
+              "strategic_stability_delta": 5.0,
+              "public_trust_delta": 5.0
             },
             "progression": {
-              "xp": 50,
-              "renown": 14
+              "xp": 220,
+              "renown": 14.0
             }
-          }
+          },
+          "chronicle_headline": "중앙은행 외환 개입 및 통화스와프 가동으로 투기 공매도 세력 격퇴"
         },
         {
-          "key": "B",
-          "label": "금융안정 협의체를 가동한다",
-          "preview": "신뢰 -2 · 정치력 +5 · 경험 +85 · 명성 +3",
+          "key": "TEMPORARY_CAPITAL_CONTROLS",
+          "label": "한시적 자본유출 통제 및 외환거래세 도입",
+          "preview": "외환보유액 방어, 자본 개방도 -0.15, 기업 시총 -6%",
           "effects": {
             "country": {
-              "public_trust_delta": -2,
-              "political_power_delta": 5
+              "capital_openness_delta": -0.15,
+              "public_trust_delta": -3.0
+            },
+            "corp": {
+              "market_cap_mult": 0.94
+            },
+            "politics": {
+              "group_deltas": {
+                "business": -10.0
+              }
             },
             "progression": {
-              "xp": 85,
-              "renown": 3
+              "xp": 160,
+              "renown": -6.0
             }
-          }
+          },
+          "chronicle_headline": "한시적 자본 통제 발동 — 외환 유출 차단했으나 글로벌 투자심리 위축"
         }
       ]
     }

@@ -2,22 +2,16 @@ from __future__ import annotations
 
 import calendar
 import json
-import os
 import random
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
-from typing import Any
+from datetime import date, datetime, timezone
+from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, Engine, create_engine, text
 
-from corporate_engine import CorporationState, step_corporation_quarter
-from dynasty_engine import EquityHolding, HeirCandidate, execute_dynasty_succession
-from foundation_ai_engine import FoundationModelState, step_foundation_model_quarter
-
-# 앞서 설계한 v2.1 / v2.3 도메인 엔진 임포트
 from v21_engines import (
     BilateralCrisisState,
     DemographicState,
@@ -30,13 +24,12 @@ from v21_engines import (
     step_demographics_annual,
     step_escalation_ladder,
 )
+from corporate_engine import CorporationState, step_corporation_quarter
+from foundation_ai_engine import FoundationModelState, step_foundation_model_quarter
+from dynasty_engine import EquityHolding, HeirCandidate, execute_dynasty_succession
 
-# =============================================================================
-# 1. 공통 유틸리티 (결정론적 RNG 직렬화 · 날짜 연산 · ID 생성)
-# =============================================================================
 
 def serialize_rng(rng: random.Random) -> str:
-    """random.Random 내부 상태를 JSON 문자열로 직렬화 (저장/불러오기 100% 재현)."""
     version, internal_state, gauss_next = rng.getstate()
     return json.dumps({"v": version, "s": list(internal_state), "g": gauss_next})
 
@@ -62,21 +55,17 @@ def new_id(prefix: str) -> str:
 
 
 def utc_now_iso() -> str:
-    return datetime.now(UTC).isoformat()
+    return datetime.now(timezone.utc).isoformat()
 
-
-# =============================================================================
-# 2. 응답 스키마 (Pydantic v2)
-# =============================================================================
 
 class TickRequest(BaseModel):
-    quarters: int = Field(default=1, ge=1, le=20, description="연속 진행할 분기 수 (최대 5년)")
+    quarters: int = Field(default=1, ge=1, le=20)
 
 
 class TickHeadline(BaseModel):
     event_type: str
     headline: str
-    impact: dict[str, Any]
+    impact: Dict[str, Any]
 
 
 class QuarterTickSummary(BaseModel):
@@ -88,10 +77,10 @@ class QuarterTickSummary(BaseModel):
     countries_updated: int
     corporations_updated: int
     models_updated: int
-    contagion_alerts: dict[str, float]
-    successions_executed: list[str]
+    contagion_alerts: Dict[str, float]
+    successions_executed: List[str]
     dilemmas_created: int
-    headlines: list[TickHeadline]
+    headlines: List[TickHeadline]
 
 
 class IntelFusionResponse(BaseModel):
@@ -101,29 +90,24 @@ class IntelFusionResponse(BaseModel):
     fused_info_grade: int
     unique_origins_used: int
     duplicates_filtered: int
-    modalities_corroborated: list[str]
+    modalities_corroborated: List[str]
     contradiction_index: float
     red_team_alert: bool
 
 
-# =============================================================================
-# 3. 분기 틱 오케스트레이터 핵심 클래스
-# =============================================================================
-
 @dataclass
 class TickBuffers:
-    """단일 분기 내 모듈 간 역연동 값을 임시 보관하는 인메모리 버퍼."""
-    country_auto_boost: dict[str, float] = field(default_factory=dict)
-    country_grid_stress: dict[str, float] = field(default_factory=dict)
-    country_labor_delta: dict[str, float] = field(default_factory=dict)
-    country_unrest_delta: dict[str, float] = field(default_factory=dict)
-    corp_ai_capex: dict[str, float] = field(default_factory=dict)
-    corp_ai_revenue: dict[str, float] = field(default_factory=dict)
-    corp_ai_antitrust: dict[str, float] = field(default_factory=dict)
-    corp_owns_deployed_ai: dict[str, bool] = field(default_factory=dict)
-    headlines: list[TickHeadline] = field(default_factory=list)
+    country_auto_boost: Dict[str, float] = field(default_factory=dict)
+    country_grid_stress: Dict[str, float] = field(default_factory=dict)
+    country_labor_delta: Dict[str, float] = field(default_factory=dict)
+    country_unrest_delta: Dict[str, float] = field(default_factory=dict)
+    corp_ai_capex: Dict[str, float] = field(default_factory=dict)
+    corp_ai_revenue: Dict[str, float] = field(default_factory=dict)
+    corp_ai_antitrust: Dict[str, float] = field(default_factory=dict)
+    corp_owns_deployed_ai: Dict[str, bool] = field(default_factory=dict)
+    headlines: List[TickHeadline] = field(default_factory=list)
     dilemmas_created: int = 0
-    successions_executed: list[str] = field(default_factory=list)
+    successions_executed: List[str] = field(default_factory=list)
 
 
 class WorldTickOrchestrator:
@@ -132,9 +116,7 @@ class WorldTickOrchestrator:
         self.is_postgres = engine.dialect.name.startswith("postgresql")
 
     def advance_quarter(self, world_id: str) -> QuarterTickSummary:
-        """단일 분기(+3개월)를 원자적 트랜잭션으로 실행."""
         with self.engine.begin() as conn:
-            # 1) 월드 로드 및 행 잠금 (PostgreSQL 멀티플레이 동시성 보호)
             lock_clause = " FOR UPDATE" if self.is_postgres else ""
             world = conn.execute(
                 text(f"SELECT * FROM sim_worlds WHERE world_id = :wid{lock_clause}"),
@@ -151,38 +133,18 @@ class WorldTickOrchestrator:
             rng = deserialize_rng(world["rng_state_json"])
             buf = TickBuffers()
 
-            # 2) 정책 시차 대기열(Policy Lag Queue) 발효 처리
             self._apply_policy_lag_queue(conn, world_id, next_date, buf)
+            global_freight_delta = self._step_diplomacy_and_chokepoints(conn, world_id, next_date, rng, buf)
+            models_updated = self._step_foundation_models(conn, world_id, next_date, rng, buf)
+            corps_updated = self._step_corporations(conn, world_id, global_freight_delta, buf)
+            countries_updated, contagion_alerts = self._step_countries_macro_and_contagion(conn, world_id, next_date, buf)
 
-            # 3) 양국 관계 위기 고조 사다리 & 해상 관문 운임 충격
-            global_freight_delta = self._step_diplomacy_and_chokepoints(
-                conn, world_id, next_date, rng, buf
-            )
-
-            # 4) 파운데이션 AI 모델 학습·배포 및 거시/전력/노동계 역연동 누적
-            models_updated = self._step_foundation_models(
-                conn, world_id, next_date, rng, buf
-            )
-
-            # 5) 기업 분기 재무제표·밸류에이션·체제 핵심 기업 판정
-            corps_updated = self._step_corporations(
-                conn, world_id, global_freight_delta, buf
-            )
-
-            # 6) 국가 래퍼 곡선·구축효과·신용등급 및 국제금융 위기 전염
-            countries_updated, contagion_alerts = self._step_countries_macro_and_contagion(
-                conn, world_id, next_date, buf
-            )
-
-            # 7) 연간 틱: 인구·연금 재정 절벽, 북극항로 기후 변화, 가문 노화 및 세대 승계
             if is_annual:
                 self._step_annual_demographics_and_climate(conn, world_id, next_date, buf)
                 self._step_annual_dynasties_and_succession(conn, world_id, next_date, rng, buf)
 
-            # 8) 세계 비교 대시보드용 시계열 스냅샷(sim_metric_history) 적재
             self._record_metric_history(conn, world_id, next_date)
 
-            # 9) 월드 메타 및 결정론적 RNG 상태 커밋
             conn.execute(
                 text("""
                     UPDATE sim_worlds
@@ -216,9 +178,6 @@ class WorldTickOrchestrator:
                 headlines=buf.headlines,
             )
 
-    # -------------------------------------------------------------------------
-    # Step 2: 정책 시차 대기열 발효
-    # -------------------------------------------------------------------------
     def _apply_policy_lag_queue(
         self, conn: Connection, world_id: str, current_date: str, buf: TickBuffers
     ) -> None:
@@ -262,9 +221,6 @@ class WorldTickOrchestrator:
                 [r["country_id"]], eff, buf,
             )
 
-    # -------------------------------------------------------------------------
-    # Step 3: 위기 고조 사다리 & 해상 관문 충격
-    # -------------------------------------------------------------------------
     def _step_diplomacy_and_chokepoints(
         self, conn: Connection, world_id: str, current_date: str, rng: random.Random, buf: TickBuffers
     ) -> float:
@@ -299,7 +255,6 @@ class WorldTickOrchestrator:
             hawk = 0.5 * (
                 doctrine_hawk.get(rel["doc_a"], 1.0) + doctrine_hawk.get(rel["doc_b"], 1.0)
             )
-            # 자연 완화/마찰 드리프트
             drift = 0.8 if state.stage >= EscalationStage.GREY_ZONE_FRICTION else -0.5
             ev = step_escalation_ladder(state, tension_delta=drift, hawkish_factor=hawk, opsec_level=0.72, rng=rng)
 
@@ -332,7 +287,6 @@ class WorldTickOrchestrator:
                     buf,
                 )
 
-        # 해상 관문 평균 운임 변동률 산출 (분쟁 건수 반영)
         choke_avg = conn.execute(
             text("SELECT AVG(freight_cost_mult) FROM sim_maritime_chokepoints WHERE world_id = :wid"),
             {"wid": world_id},
@@ -340,9 +294,6 @@ class WorldTickOrchestrator:
         base_mult = float(choke_avg) if choke_avg is not None else 1.0
         return round((base_mult - 1.0) + high_crisis_count * 0.08, 4)
 
-    # -------------------------------------------------------------------------
-    # Step 4: 파운데이션 AI 모델 스케일링 & 거시 역연동
-    # -------------------------------------------------------------------------
     def _step_foundation_models(
         self, conn: Connection, world_id: str, current_date: str, rng: random.Random, buf: TickBuffers
     ) -> int:
@@ -357,8 +308,7 @@ class WorldTickOrchestrator:
             {"wid": world_id},
         ).mappings().all()
 
-        # 국가별 잔여 전력망 추적 (같은 국가 내 여러 AI 랩이 전력망 경합)
-        spare_grid_map: dict[str, float] = {}
+        spare_grid_map: Dict[str, float] = {}
         for r in rows:
             cid = r["hq_country_id"]
             if cid not in spare_grid_map:
@@ -406,7 +356,6 @@ class WorldTickOrchestrator:
                 },
             )
 
-            # 거시·기업 역연동 버퍼 적재
             corp_id = r["owner_corp_id"]
             buf.country_auto_boost[cid] = buf.country_auto_boost.get(cid, 0.0) + rep.macro_automation_boost
             buf.country_grid_stress[cid] = buf.country_grid_stress.get(cid, 0.0) + rep.grid_stress_price_delta
@@ -427,12 +376,12 @@ class WorldTickOrchestrator:
 
             if rep.weight_theft_occurred:
                 self._create_dilemma(
-                    conn, world_id, current_date, "AI_SAFETY", "WEIGHT_THEFT_CRISIS",
+                    conn, world_id, current_date, "AI_SAFETY", "AI_01_WEIGHT_THEFT_CRISIS",
                     {
                         "model_id": r["model_id"],
                         "options": [
                             {"key": "OPEN_WEIGHT_PIVOT", "label": "오픈웨이트 전면 공개로 탈취 무력화"},
-                            {"key": "COVERT_TRACE", "label": "은밀한 워터마크 역추적 및 외교 항의"},
+                            {"key": "AIRGAP_LOCKDOWN_TRACE", "label": "에어갭 봉쇄 및 워터마크 역추적"},
                         ],
                     },
                     buf,
@@ -445,9 +394,6 @@ class WorldTickOrchestrator:
 
         return len(rows)
 
-    # -------------------------------------------------------------------------
-    # Step 5: 기업 분기 재무제표 및 체제 핵심 기업 판정
-    # -------------------------------------------------------------------------
     def _step_corporations(
         self, conn: Connection, world_id: str, freight_delta: float, buf: TickBuffers
     ) -> int:
@@ -528,12 +474,9 @@ class WorldTickOrchestrator:
             )
         return len(corps)
 
-    # -------------------------------------------------------------------------
-    # Step 6: 국가 래퍼 곡선 · 구축효과 · 신용등급 · 국제금융 위기 전염
-    # -------------------------------------------------------------------------
     def _step_countries_macro_and_contagion(
         self, conn: Connection, world_id: str, current_date: str, buf: TickBuffers
-    ) -> tuple[int, dict[str, float]]:
+    ) -> tuple[int, Dict[str, float]]:
         rows = conn.execute(
             text("""
                 SELECT sc.*, sp.rule_of_law, sp.unrest_level, sp.interest_groups_json,
@@ -546,16 +489,15 @@ class WorldTickOrchestrator:
             {"wid": world_id},
         ).mappings().all()
 
-        emissions: dict[str, float] = {}
-        fx_adequacy: dict[str, float] = {}
-        pending_updates: dict[str, dict[str, Any]] = {}
+        emissions: Dict[str, float] = {}
+        fx_adequacy: Dict[str, float] = {}
+        pending_updates: Dict[str, Dict[str, Any]] = {}
 
         for r in rows:
             cid = r["country_id"]
             gdp = float(r["gdp_nominal"])
             auto_growth = min(0.09, float(r["automation_growth"]) + buf.country_auto_boost.get(cid, 0.0))
 
-            # 6-1) 래퍼 곡선 세수 계산
             laffer = compute_laffer_revenue(
                 gdp=gdp,
                 nominal_tax_rate=float(r["nominal_tax_rate"]),
@@ -563,12 +505,10 @@ class WorldTickOrchestrator:
                 capital_openness=float(r["capital_openness"]),
             )
 
-            # 재정수지 = 실효세수율 - (의무지출[연금+의료] + 기본 재량지출 14%)
             mandatory_ratio = float(r["pension_gdp_ratio"]) + float(r["healthcare_gdp_ratio"])
             fiscal_balance = laffer.effective_tax_rate - (mandatory_ratio + 0.14)
             debt_to_gdp = max(0.0, float(r["debt_to_gdp"]) - fiscal_balance / 4.0)
 
-            # AI 도입에 따른 정치·노동계 반발 반영
             unrest = min(100.0, max(0.0, float(r["unrest_level"]) + buf.country_unrest_delta.get(cid, 0.0)))
             pol_stability = max(0.05, 1.0 - unrest / 120.0)
             groups = json.loads(r["interest_groups_json"])
@@ -577,7 +517,6 @@ class WorldTickOrchestrator:
                 2,
             )
 
-            # 6-2) 구축효과 · 국채금리 · 신용등급 산출
             inflation = max(-0.02, float(r["inflation_rate"]) + buf.country_grid_stress.get(cid, 0.0) * 0.15)
             fin = evaluate_sovereign_finance(
                 debt_to_gdp=debt_to_gdp,
@@ -590,7 +529,6 @@ class WorldTickOrchestrator:
                 capacity_utilization=float(r["capacity_utilization"]),
             )
 
-            # 분기 실질 GDP 성장 반영 (잠재성장률 - 구축효과 - 자본이탈)
             ann_growth = float(r["potential_gdp_growth"]) - fin.crowding_out_gdp_ratio * 0.45 - laffer.capital_flight_rate * 0.5
             next_gdp = max(0.1, gdp * (1.0 + ann_growth / 4.0))
 
@@ -612,13 +550,12 @@ class WorldTickOrchestrator:
                 "prev_rating": r["credit_rating"],
             }
 
-        # 6-3) 국제금융 위기 전염 행렬 적용
         exposure_rows = conn.execute(
             text("SELECT country_a, country_b, trade_finance_exposure FROM sim_bilateral_relations WHERE world_id = :wid"),
             {"wid": world_id},
         ).mappings().all()
 
-        exposure_matrix: dict[str, dict[str, float]] = {cid: {} for cid in pending_updates}
+        exposure_matrix: Dict[str, Dict[str, float]] = {cid: {} for cid in pending_updates}
         for er in exposure_rows:
             a, b, w = er["country_a"], er["country_b"], float(er["trade_finance_exposure"])
             if a in exposure_matrix:
@@ -679,9 +616,6 @@ class WorldTickOrchestrator:
 
         return len(pending_updates), active_alerts
 
-    # -------------------------------------------------------------------------
-    # Step 7A: 연간 인구·연금 재정 절벽 & 북극항로 기후 업데이트
-    # -------------------------------------------------------------------------
     def _step_annual_demographics_and_climate(
         self, conn: Connection, world_id: str, current_date: str, buf: TickBuffers
     ) -> None:
@@ -747,15 +681,11 @@ class WorldTickOrchestrator:
                 {"pg": rep.potential_gdp_growth, "wid": world_id, "cid": r["country_id"]},
             )
 
-        # 기후 변화에 따른 북극항로(NSR) 연간 항행 가능 개월 점진 확대 (최대 9.5개월)
         conn.execute(
             text("UPDATE sim_worlds SET arctic_nsr_months = MIN(9.5, arctic_nsr_months + 0.12) WHERE world_id = :wid"),
             {"wid": world_id},
         )
 
-    # -------------------------------------------------------------------------
-    # Step 7B: 연간 가문 노화 · 상속세 · 세대 승계
-    # -------------------------------------------------------------------------
     def _step_annual_dynasties_and_succession(
         self, conn: Connection, world_id: str, current_date: str, rng: random.Random, buf: TickBuffers
     ) -> None:
@@ -780,7 +710,6 @@ class WorldTickOrchestrator:
                 {"h": round(new_health, 1), "cid": d["head_character_id"]},
             )
 
-            # 은퇴·승계 임계 조건 (건강 20 이하 또는 78세 이상)
             if new_health > 20.0 and age < 78:
                 continue
 
@@ -797,7 +726,7 @@ class WorldTickOrchestrator:
             if not member_rows:
                 continue
 
-            candidates: list[HeirCandidate] = []
+            candidates: List[HeirCandidate] = []
             for m in member_rows:
                 skills = json.loads(m["skills_json"])
                 avg_skill = sum(float(v) for v in skills.values()) / max(1, len(skills))
@@ -839,7 +768,6 @@ class WorldTickOrchestrator:
                 rng=rng,
             )
 
-            # 가문 당주 이양 및 지분율·시총 충격 반영
             conn.execute(
                 text("""
                     UPDATE sim_dynasties
@@ -856,7 +784,6 @@ class WorldTickOrchestrator:
                 text("UPDATE sim_characters SET is_alive = 0 WHERE character_id = :old_head"),
                 {"old_head": d["head_character_id"]},
             )
-            # 개인 플레이어가 선대 당주를 조종 중이었다면 후계자로 제어권 연속 이양
             conn.execute(
                 text("""
                     UPDATE sim_players
@@ -900,22 +827,19 @@ class WorldTickOrchestrator:
 
             if outcome.sibling_war_triggered or outcome.activist_raid_triggered:
                 self._create_dilemma(
-                    conn, world_id, current_date, "DYNASTY", "SUCCESSION_CONTROL_CRISIS",
+                    conn, world_id, current_date, "DYNASTY", "DYN_01_SIBLING_SUCCESSION_WAR",
                     {
                         "dynasty_id": d["dynasty_id"],
                         "sibling_war": outcome.sibling_war_triggered,
                         "activist_raid": outcome.activist_raid_triggered,
                         "options": [
-                            {"key": "WHITE_KNIGHT", "label": "우호 재계 가문과 백기사 지분 동맹 체결"},
-                            {"key": "BUYOUT_RIVAL", "label": "패밀리오피스 자산으로 경쟁 지분 전량 매입"},
+                            {"key": "WHITE_KNIGHT_ALLIANCE", "label": "우호 재계 가문과 백기사 지분 동맹 체결"},
+                            {"key": "BUYOUT_RIVAL_STAKE", "label": "패밀리오피스 유동성으로 반란 지분 전량 매입"},
                         ],
                     },
                     buf,
                 )
 
-    # -------------------------------------------------------------------------
-    # Step 8: 시계열 비교 적재 · 연대기 · 딜레마 헬퍼
-    # -------------------------------------------------------------------------
     def _record_metric_history(self, conn: Connection, world_id: str, game_date: str) -> None:
         rows = conn.execute(
             text("""
@@ -952,7 +876,7 @@ class WorldTickOrchestrator:
 
     def _log_chronicle(
         self, conn: Connection, world_id: str, game_date: str, event_type: str,
-        headline: str, actors: list[str], impact: dict[str, Any], buf: TickBuffers
+        headline: str, actors: List[str], impact: Dict[str, Any], buf: TickBuffers
     ) -> None:
         conn.execute(
             text("""
@@ -971,7 +895,7 @@ class WorldTickOrchestrator:
 
     def _create_dilemma(
         self, conn: Connection, world_id: str, game_date: str, category: str,
-        event_code: str, options: dict[str, Any], buf: TickBuffers
+        event_code: str, options: Dict[str, Any], buf: TickBuffers
     ) -> None:
         player = conn.execute(
             text("SELECT player_id FROM sim_players WHERE world_id = :wid LIMIT 1"),
@@ -993,9 +917,6 @@ class WorldTickOrchestrator:
         )
         buf.dilemmas_created += 1
 
-    # -------------------------------------------------------------------------
-    # 실시간/온디맨드: NATO 첩보 교차 검증 (A~F / 1~6)
-    # -------------------------------------------------------------------------
     def fuse_case_intelligence(self, world_id: str, case_id: str) -> IntelFusionResponse:
         with self.engine.begin() as conn:
             rows = conn.execute(
@@ -1052,12 +973,7 @@ class WorldTickOrchestrator:
             )
 
 
-# =============================================================================
-# 4. FastAPI 라우터 & 앱 바인딩
-# =============================================================================
-
-DATABASE_URL = os.environ.get("GREY_ZONE_DATABASE", "sqlite:///./grey_zone_earth2027.db")
-# PostgreSQL 전환 시: "postgresql+psycopg://user:pass@localhost:5432/grey_zone"
+DATABASE_URL = "sqlite:///./grey_zone_earth2027.db"
 db_engine = create_engine(DATABASE_URL, future=True)
 
 
@@ -1068,13 +984,12 @@ def get_orchestrator() -> WorldTickOrchestrator:
 router = APIRouter(prefix="/api/worlds/{world_id}", tags=["Simulation Orchestrator"])
 
 
-@router.post("/tick/quarter", response_model=list[QuarterTickSummary])
+@router.post("/tick/quarter", response_model=List[QuarterTickSummary])
 def run_quarterly_tick(
     world_id: str,
     req: TickRequest,
     orch: WorldTickOrchestrator = Depends(get_orchestrator),
-) -> list[QuarterTickSummary]:
-    """지정한 분기 수만큼 시뮬레이션을 순차 실행하고 각 분기 요약 반환."""
+) -> List[QuarterTickSummary]:
     return [orch.advance_quarter(world_id) for _ in range(req.quarters)]
 
 
@@ -1084,17 +999,15 @@ def fuse_intel_case(
     case_id: str,
     orch: WorldTickOrchestrator = Depends(get_orchestrator),
 ) -> IntelFusionResponse:
-    """동일 사건의 첩보 보고서를 원천 중복 제거 후 NATO A~F / 1~6 등급으로 융합."""
     return orch.fuse_case_intelligence(world_id, case_id)
 
 
 @router.get("/comparison")
 def get_world_comparison(
     world_id: str,
-    entity_id: str = Query(..., description="국가 코드 (예: KOR, USA)"),
-    metric_code: str = Query("GDP_NOMINAL", description="비교 지표 코드"),
-) -> dict[str, Any]:
-    """REAL_WORLD / INITIAL_SNAPSHOT / SIMULATION_WORLD 3개 시계열 비교 대시보드 조회."""
+    entity_id: str = Query(...),
+    metric_code: str = Query("GDP_NOMINAL"),
+) -> Dict[str, Any]:
     with db_engine.connect() as conn:
         rows = conn.execute(
             text("""

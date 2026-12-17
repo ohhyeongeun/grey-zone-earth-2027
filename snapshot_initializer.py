@@ -4,14 +4,11 @@ import json
 import random
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
-from typing import Any
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Tuple
 
 from sqlalchemy import Connection, Engine, text
 
-# =============================================================================
-# 1. 공통 유틸리티 (RNG 직렬화 · ID 생성)
-# =============================================================================
 
 def serialize_rng(rng: random.Random) -> str:
     version, internal_state, gauss_next = rng.getstate()
@@ -23,28 +20,23 @@ def new_id(prefix: str) -> str:
 
 
 def utc_now_iso() -> str:
-    return datetime.now(UTC).isoformat()
+    return datetime.now(timezone.utc).isoformat()
 
-
-# =============================================================================
-# 2. 초기화 요청 파라미터 & 결과 객체
-# =============================================================================
 
 @dataclass(frozen=True)
 class WorldInitConfig:
     world_name: str
-    world_type: str = "REAL_WORLD"        # REAL_WORLD | HISTORICAL | ALTERNATE | CUSTOM_SANDBOX | LIVE_OBSERVATION
-    start_date: str = "2027-01-01"        # ISO-8601 (YYYY-MM-DD)
-    real_data_cutoff: str = "2026-12-31"  # 미래 정보 차단 기준일 (이 날짜 초과 관측값은 배제)
-    difficulty: str = "NORMAL"            # INTRO | NORMAL | EXPERT | REALISM
-    real_event_mode: str = "INDEPENDENT"  # INDEPENDENT | REFERENCE_NEWS | EXOGENOUS_SHOCK
+    world_type: str = "REAL_WORLD"
+    start_date: str = "2027-01-01"
+    real_data_cutoff: str = "2026-12-31"
+    difficulty: str = "NORMAL"
+    real_event_mode: str = "INDEPENDENT"
     rng_seed: int = 20270101
     is_multiplayer: bool = False
     dataset_version: str = "rw-2026.12"
     map_data_version: str = "natural-earth-110m-v2"
     rules_version: str = "v2.3.0"
-    # ALTERNATE / CUSTOM_SANDBOX용 국가별 오버라이드 (선택)
-    custom_overrides: dict[str, dict[str, float]] = field(default_factory=dict)
+    custom_overrides: Dict[str, Dict[str, float]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -59,19 +51,12 @@ class WorldInitResult:
     chokepoints_initialized: int
     bilateral_pairs_initialized: int
     corporations_initialized: int
-    unknown_metrics_count: int            # UNKNOWN으로 보존된(0 대체 방지) 지표 수
-    provenance_summary: dict[str, int]    # OBSERVED / ESTIMATED / FORECAST / UNKNOWN 집계
+    unknown_metrics_count: int
+    provenance_summary: Dict[str, int]
 
 
-# =============================================================================
-# 3. 기본 매핑 규칙 (관측값 누락 시 명시적 ESTIMATED 모델 기본값)
-# =============================================================================
-
-# rw_observations metric_code -> (기본 추정치, 단위)
-# 주의: 기본값은 STRICTLY 'SIMULATED/ESTIMATED' 모델 계산용이며,
-# provenance_json에는 누락 사실이 'UNKNOWN' 또는 'ESTIMATED'로 명확히 기록됨.
-MODEL_DEFAULTS: dict[str, float] = {
-    "GDP_NOMINAL": 150.0,           # $B
+MODEL_DEFAULTS: Dict[str, float] = {
+    "GDP_NOMINAL": 150.0,
     "GDP_GROWTH": 0.024,
     "INFLATION_RATE": 0.028,
     "UNEMPLOYMENT_RATE": 0.048,
@@ -93,13 +78,11 @@ MODEL_DEFAULTS: dict[str, float] = {
     "PUBLIC_TRUST": 62.0,
     "STRATEGIC_DETERRENCE": 25.0,
     "STRATEGIC_STABILITY": 70.0,
-    # 인구
     "POP_TOTAL_M": 20.0,
     "TFR": 1.45,
     "LIFE_EXPECTANCY": 76.5,
     "PENSION_REPLACEMENT": 0.40,
     "NET_IMMIGRATION_RATE": 0.001,
-    # 정치
     "RULE_OF_LAW": 0.58,
     "CORRUPTION_INDEX": 0.42,
     "RULING_SEAT_SHARE": 0.48,
@@ -115,44 +98,34 @@ DOCTRINES = [
 ]
 
 MAJOR_CURRENCIES_DEFAULT = [
-    {"code": "USD", "fx_per_usd": 1.0,    "reserve_share": 0.582, "shared_zone": False},
-    {"code": "EUR", "fx_per_usd": 0.92,   "reserve_share": 0.198, "shared_zone": True},
-    {"code": "JPY", "fx_per_usd": 152.0,  "reserve_share": 0.056, "shared_zone": False},
-    {"code": "GBP", "fx_per_usd": 0.79,   "reserve_share": 0.049, "shared_zone": False},
-    {"code": "CNY", "fx_per_usd": 7.22,   "reserve_share": 0.023, "shared_zone": False},
-    {"code": "CHF", "fx_per_usd": 0.88,   "reserve_share": 0.002, "shared_zone": False},
+    {"code": "USD", "fx_per_usd": 1.0, "reserve_share": 0.582, "shared_zone": False},
+    {"code": "EUR", "fx_per_usd": 0.92, "reserve_share": 0.198, "shared_zone": True},
+    {"code": "JPY", "fx_per_usd": 152.0, "reserve_share": 0.056, "shared_zone": False},
+    {"code": "GBP", "fx_per_usd": 0.79, "reserve_share": 0.049, "shared_zone": False},
+    {"code": "CNY", "fx_per_usd": 7.22, "reserve_share": 0.023, "shared_zone": False},
+    {"code": "CHF", "fx_per_usd": 0.88, "reserve_share": 0.002, "shared_zone": False},
     {"code": "KRW", "fx_per_usd": 1365.0, "reserve_share": 0.001, "shared_zone": False},
-    {"code": "INR", "fx_per_usd": 84.0,   "reserve_share": 0.000, "shared_zone": False},
-    {"code": "RUB", "fx_per_usd": 92.0,   "reserve_share": 0.000, "shared_zone": False},
+    {"code": "INR", "fx_per_usd": 84.0, "reserve_share": 0.000, "shared_zone": False},
+    {"code": "RUB", "fx_per_usd": 92.0, "reserve_share": 0.000, "shared_zone": False},
 ]
 
-
-# =============================================================================
-# 4. 스냅샷 & 월드 초기화 엔진
-# =============================================================================
 
 class SnapshotInitializer:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
 
     def create_world_from_real_data(self, cfg: WorldInitConfig) -> WorldInitResult:
-        """
-        1) rw_*에서 real_data_cutoff 이하의 최신 관측값만 조회(미래 정보 차단)
-        2) 불변 snap_* 생성
-        3) 독립 sim_* 초기 행 및 결정론적 RNG 상태 생성
-        """
         rng = random.Random(cfg.rng_seed)
         snapshot_id = new_id("snap")
         world_id = new_id("wld")
         now_iso = utc_now_iso()
 
         unknown_count = 0
-        prov_counts: dict[str, int] = {
+        prov_counts: Dict[str, int] = {
             "OBSERVED": 0, "ESTIMATED": 0, "FORECAST": 0, "SIMULATED": 0, "UNKNOWN": 0
         }
 
         with self.engine.begin() as conn:
-            # 1) snap_worlds 등록
             conn.execute(
                 text("""
                     INSERT INTO snap_worlds
@@ -168,7 +141,6 @@ class SnapshotInitializer:
                 },
             )
 
-            # 2) sim_worlds 등록 (초기 RNG 상태 포함)
             conn.execute(
                 text("""
                     INSERT INTO sim_worlds
@@ -186,7 +158,6 @@ class SnapshotInitializer:
                 },
             )
 
-            # 3) rw_entities에서 국가·자치지역, 해상 관문, 공개 기업 로드
             country_rows = conn.execute(
                 text("""
                     SELECT entity_id, name_en, name_ko, metadata_json
@@ -204,11 +175,9 @@ class SnapshotInitializer:
                 text("SELECT entity_id, name_en, parent_entity_id, lat, lon, metadata_json FROM rw_entities WHERE entity_type = 'PUBLIC_CORP' ORDER BY entity_id ASC")
             ).mappings().all()
 
-            # 4) real_data_cutoff 이하의 최신 관측값 일괄 조회 (미래 정보 원천 차단)
             obs_map = self._load_cutoff_observations(conn, cfg.real_data_cutoff)
 
-            # 5) 국가별 snap_country_baselines & sim_countries / sim_demographics / sim_politics 생성
-            country_ids: list[str] = []
+            country_ids: List[str] = []
             for crow in country_rows:
                 cid = crow["entity_id"]
                 country_ids.append(cid)
@@ -221,7 +190,6 @@ class SnapshotInitializer:
                 )
                 unknown_count += u_cnt
 
-                # 인구 코호트 초기 분배 (결정론적 시드 기반 추정)
                 total_pop = max(0.05, resolved["POP_TOTAL_M"])
                 tfr = resolved["TFR"]
                 youth_share = min(0.42, max(0.10, 0.08 + 0.08 * tfr))
@@ -235,7 +203,6 @@ class SnapshotInitializer:
                 pension_ratio = round(min(0.28, oadr * resolved["PENSION_REPLACEMENT"] * 0.75), 4)
                 hc_ratio = round(min(0.22, 0.03 + 0.45 * (elder_share ** 1.5)), 4)
 
-                # 정치 체제 및 7대 이익집단 초기 지지율
                 regime = meta.get("regime_type", "DEMOCRACY")
                 doctrine = meta.get("ai_doctrine") or rng.choice(DOCTRINES)
                 interest_groups = {
@@ -249,7 +216,6 @@ class SnapshotInitializer:
                 }
                 currency_code = meta.get("currency_code", "USD")
 
-                # snap_country_baselines 적재 (불변)
                 conn.execute(
                     text("""
                         INSERT INTO snap_country_baselines
@@ -293,7 +259,6 @@ class SnapshotInitializer:
                     },
                 )
 
-                # sim_countries 적재 (독립 가변 상태)
                 conn.execute(
                     text("""
                         INSERT INTO sim_countries
@@ -348,7 +313,6 @@ class SnapshotInitializer:
                     },
                 )
 
-                # sim_demographics 적재
                 conn.execute(
                     text("""
                         INSERT INTO sim_demographics
@@ -365,7 +329,6 @@ class SnapshotInitializer:
                     },
                 )
 
-                # sim_politics 적재
                 conn.execute(
                     text("""
                         INSERT INTO sim_politics
@@ -381,7 +344,6 @@ class SnapshotInitializer:
                     },
                 )
 
-                # 초기 시점 기준선(sim_metric_history) 기록 -> v_world_comparison용
                 for mcode, val in [
                     ("GDP_NOMINAL", resolved["GDP_NOMINAL"]),
                     ("DEBT_TO_GDP", resolved["DEBT_TO_GDP"]),
@@ -397,7 +359,6 @@ class SnapshotInitializer:
                         {"wid": world_id, "cid": cid, "mc": mcode, "gdate": cfg.start_date, "val": float(val)},
                     )
 
-            # 6) 해상 관문(Chokepoints) 초기화
             chokepoints_baseline = []
             for cp in chokepoint_rows:
                 cp_id = cp["entity_id"]
@@ -412,7 +373,6 @@ class SnapshotInitializer:
                     {"wid": world_id, "cpid": cp_id},
                 )
 
-            # 7) 공개 기업(PUBLIC_CORP) -> sim_corporations 초기화
             corps_baseline = []
             for corp in corp_rows:
                 cmeta = json.loads(corp["metadata_json"] or "{}")
@@ -446,7 +406,6 @@ class SnapshotInitializer:
                     },
                 )
 
-            # 8) 양국 관계 & 금융위기 전염 익스포저 행렬 생성 (country_a < country_b 제약 준수)
             pair_count = 0
             sorted_ids = sorted(country_ids)
             for i in range(len(sorted_ids)):
@@ -465,7 +424,6 @@ class SnapshotInitializer:
                     )
                     pair_count += 1
 
-            # 9) snap_global_baselines 불변 적재
             conn.execute(
                 text("""
                     INSERT INTO snap_global_baselines
@@ -483,7 +441,6 @@ class SnapshotInitializer:
                 },
             )
 
-            # 10) 초기 연대기 기록
             conn.execute(
                 text("""
                     INSERT INTO sim_chronicle_events
@@ -512,16 +469,9 @@ class SnapshotInitializer:
             provenance_summary=prov_counts,
         )
 
-    # -------------------------------------------------------------------------
-    # 내부 헬퍼: 미래 정보 차단(cutoff) 관측값 로더
-    # -------------------------------------------------------------------------
     def _load_cutoff_observations(
         self, conn: Connection, real_data_cutoff: str
-    ) -> dict[str, dict[str, dict[str, Any]]]:
-        """
-        reference_date <= real_data_cutoff 조건으로 미래 관측값을 완전히 차단하고,
-        (entity_id, metric_code)별로 가장 최신의 단일 레코드만 선택.
-        """
+    ) -> Dict[str, Dict[str, Dict[str, Any]]]:
         rows = conn.execute(
             text("""
                 SELECT entity_id, metric_code, numeric_value, unit, currency,
@@ -533,7 +483,7 @@ class SnapshotInitializer:
             {"cutoff": real_data_cutoff},
         ).mappings().all()
 
-        result: dict[str, dict[str, dict[str, Any]]] = {}
+        result: Dict[str, Dict[str, Dict[str, Any]]] = {}
         for r in rows:
             eid = r["entity_id"]
             mc = r["metric_code"]
@@ -545,16 +495,15 @@ class SnapshotInitializer:
 
     def _resolve_country_metrics(
         self,
-        c_obs: dict[str, dict[str, Any]],
-        overrides: dict[str, float],
-        prov_counts: dict[str, int],
-    ) -> tuple[dict[str, float], dict[str, dict[str, Any]], int]:
-        resolved: dict[str, float] = {}
-        provenance: dict[str, dict[str, Any]] = {}
+        c_obs: Dict[str, Dict[str, Any]],
+        overrides: Dict[str, float],
+        prov_counts: Dict[str, int],
+    ) -> Tuple[Dict[str, float], Dict[str, Dict[str, Any]], int]:
+        resolved: Dict[str, float] = {}
+        provenance: Dict[str, Dict[str, Any]] = {}
         unknown_cnt = 0
 
         for metric_code, default_val in MODEL_DEFAULTS.items():
-            # 1) CUSTOM_SANDBOX / ALTERNATE 명시적 오버라이드 우선
             if metric_code in overrides:
                 resolved[metric_code] = float(overrides[metric_code])
                 provenance[metric_code] = {
@@ -566,9 +515,8 @@ class SnapshotInitializer:
                 prov_counts["SIMULATED"] += 1
                 continue
 
-            # 2) rw_observations 관측값 확인
             obs = c_obs.get(metric_code)
-            if obs and obs["data_type"] in ("OBSERVED", "ESTIMATED", "FORECAST", "SIMULATED") and obs["numeric_value"] is not None:
+            if obs and obs["data_type"] in ("OBSERVED", "ESTIMATED", "FORECAST") and obs["numeric_value"] is not None:
                 resolved[metric_code] = float(obs["numeric_value"])
                 provenance[metric_code] = {
                     "data_type": obs["data_type"],
@@ -580,8 +528,6 @@ class SnapshotInitializer:
                 }
                 prov_counts[obs["data_type"]] += 1
             else:
-                # 3) 관측값이 없거나 UNKNOWN인 경우: 현실 데이터라고 속이지 않고
-                #    스냅샷 출처에 UNKNOWN으로 명시, 시뮬레이션 계산엔 모델 기본 추정치 사용
                 resolved[metric_code] = default_val
                 provenance[metric_code] = {
                     "data_type": "UNKNOWN",
@@ -595,7 +541,7 @@ class SnapshotInitializer:
 
         return resolved, provenance, unknown_cnt
 
-    def _obs_or_default(self, obs_dict: dict[str, dict[str, Any]], code: str, default: float) -> float:
+    def _obs_or_default(self, obs_dict: Dict[str, Dict[str, Any]], code: str, default: float) -> float:
         obs = obs_dict.get(code)
         if obs and obs["numeric_value"] is not None and obs["data_type"] != "UNKNOWN":
             return float(obs["numeric_value"])

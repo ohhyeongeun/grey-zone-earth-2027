@@ -1,47 +1,42 @@
-# GREY ZONE · EARTH 2027
+# GREY ZONE: EARTH 2027
 
-한국어 3D 지구본에서 출발 국가와 역할을 선택하고 분기별 위기를 관리하는 로컬 전략 시뮬레이션 프로토타입입니다. 국가·지역 202곳을 검색할 수 있고, 개인·기업·국가·기관 등 다섯 역할로 시작할 수 있습니다. 지도와 국경 표시는 게임 연출용이며 수치는 가상 시나리오 데이터입니다.
+**ONE WORLD. MANY FUTURES.**
 
-## 빠른 시작
+현실 공개 데이터 기반 3계층 초기화(`REAL_WORLD` / `INITIAL_SNAPSHOT` / `SIMULATION_WORLD`), 거시경제·래퍼 곡선·구축효과·인구 재정 절벽·파운데이션 AI·가문 승계·시도(ADM1) 점령·최하위(ADM3) 행정직 승진 및 온라인 선거·실시간 WebSocket·Three.js WebGL 2.0(Natural Earth 110m) 3D 지구본 통합 저장소입니다.
 
-Python 3.11 이상을 준비하고 저장소 루트에서 실행합니다.
+## 디렉터리 구조
 
-```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS 또는 Linux에서는 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
-```
+- `main.py` — FastAPI 통합 앱 진입점 및 `frontend/index.html` 서빙
+- `schema.sql` — 3계층(`rw_*`, `snap_*`, `sim_*`) 통합 SQLite/PostgreSQL DDL + `v_world_comparison`
+- `schema_provinces.sql` — 시·도(ADM1) 점령·할양 확장 DDL
+- `schema_admin_hierarchy.sql` — 국가~읍·면·동(ADM0~3) 행정계층·공직·온라인 선거 DDL
+- `v21_engines.py` — 래퍼 곡선, 구축효과·신용등급·금융 전염, 인구·연금 재정 절벽, 위기 고조 사다리, NATO A~F/1~6 첩보 융합
+- `corporate_engine.py`, `foundation_ai_engine.py`, `dynasty_engine.py` — v2.3 기업 재무·파운데이션 AI·가문 상속/승계 엔진
+- `snapshot_initializer.py`, `world_onboarding_api.py` — 미래 정보 차단 스냅샷 초기화 및 역할별 브리핑·목표 등록 API
+- `tick_orchestrator.py`, `ws_broadcaster.py` — 분기 통합 틱 오케스트레이터 및 실시간 멀티플레이어 WebSocket 브로드캐스터
+- `dilemma_catalog.json`, `dilemma_resolver.py` — 20종 딜레마 이벤트 카드 카탈로그 및 실시간 해결 API
+- `progression_engine.py` — Tier 1~5 승급·권한 해금·미해금 기능 403 차단 데코레이터
+- `province_engine.py`, `admin_election_engine.py` — 프로빈스 점령/할양 및 최하위 행정직 승진·온라인 선거 엔진
+- `frontend/index.html` — Three.js WebGL 2.0 + Natural Earth 110m + 202개국 검색·필터 프런트엔드
+- `tests/test_grey_zone_e2e.py` — FastAPI + 인메모리 SQLite E2E 통합 테스트 스위트
+- `.github/workflows/test.yml` — GitHub Actions 자동 컴파일·린트·E2E 테스트 워크플로
 
-브라우저에서 [게임](http://127.0.0.1:8000)을 열고 **QUICK LAUNCH**를 선택합니다. 목표 카드를 선택하고 **목표 확정 및 작전 개시**를 누릅니다. 상단 **딜레마**에서 선택의 비용을 비교한 뒤 **+1분기**로 시간을 전진시키세요. **NEW GAME**에서 다른 국가와 역할을 고를 수 있습니다. API 목록은 [로컬 문서](http://127.0.0.1:8000/docs)에서 확인합니다.
-
-- 첫 실행 때 SQLite 파일 `grey_zone_earth2027.db`에 스키마와 시나리오 수치를 생성합니다. 다른 파일이 필요하면 환경 변수 `GREY_ZONE_DATABASE`에 별도 SQLite URL을 지정합니다.
-- 지구본은 외부 CDN의 Three.js, OrbitControls, topojson-client 및 world-atlas 경계 데이터를 사용합니다. WebGL 2와 인터넷 연결이 필요합니다. 경계 데이터 로드에 실패하면 좌표 핀으로 표시합니다.
-- 이 버전은 로컬 시연용입니다. 인증과 사용자별 권한 검증이 완비되어 있지 않으므로 공용 서버에 노출하지 마세요. 계정과 인물에는 가명을 사용하세요. WebSocket 동기화는 단일 프로세스를 전제로 합니다.
-
-## 구성
-
-| 경로 | 역할 |
-| --- | --- |
-| `frontend/index.html` | 지구본, 국가 선택, 시작 브리핑, 딜레마, 분기 진행, 채팅 |
-| `main.py`, `demo_database.py`, `countries.json` | FastAPI 통합 진입점, 초기 DB 및 게임 데이터 |
-| `schema*.sql`, `snapshot_initializer.py` | 원천 데이터, 시작 시점 스냅샷, 시뮬레이션 상태 분리 |
-| `world_onboarding_api.py`, `tick_orchestrator.py`, `ws_broadcaster.py` | 시작 설정, 분기 처리, 실시간 동기화 |
-| `v21_engines.py`, `corporate_engine.py`, `dynasty_engine.py`, `foundation_ai_engine.py` | 재정·인구·위기·첩보, 기업과 가문, AI 산업 계산 |
-| `dilemma_catalog.json`, `dilemma_resolver.py` | 위기 카드 20종, 선택지 41개, 결과 반영 |
-| `progression_engine.py`, `province_engine.py`, `admin_election_engine.py` | 승급, 지역 통제, 행정직 및 선거 API |
-
-제공된 설계와 코드에서 최신 지구본과 서버 모듈을 구성했습니다. 원문에서 접혀 있던 카드 선택지와 보상은 새로 설계했습니다. 행정구역과 선거 등은 서버 모듈 단계로, 국가별 하위 행정구역 자료와 전체 조작 화면은 포함하지 않습니다. `docs/postgres-notes.sql`은 이식 참고 자료입니다. 기본 실행 환경은 SQLite입니다.
-
-## 검사
+## 로컬 실행
 
 ```bash
-python -m pip install ruff
-python -m compileall -q .
-ruff check .
-python -m pytest -v tests/test_grey_zone_e2e.py
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
 ```
 
-`main` 푸시 및 PR에서 GitHub Actions가 Python 3.11로 실행됩니다. 테스트는 별도의 메모리 DB와 임시 DB를 사용하며, 기준일 이후 정보 차단, 스냅샷 불변성, 초기화 재현성, 역할별 목표, 분기 진행, 승계, 첩보 판정, 정책 시차, 서버 초기화와 위기 카드 처리를 검사합니다.
+브라우저에서 `http://localhost:8000`으로 접속하면 3D 지구본과 온보딩 UI를 바로 실행할 수 있습니다.
+
+## 테스트 실행
+
+```bash
+PYTHONPATH=. pytest -v tests/test_grey_zone_e2e.py
+```
+
+## 안내
+
+- 가상 시뮬레이션 계산 결과는 실제 정책 효과나 시장 예측을 증명하지 않습니다.
+- 백엔드 서버가 미연결된 상태에서도 `frontend/index.html`은 오프라인 데모 폴백 모드로 동작합니다.

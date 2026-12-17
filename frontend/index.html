@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <link rel="icon" href="data:,">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GREY ZONE: EARTH 2027 — Global Strategic Command (195+ Nations)</title>
@@ -16,69 +15,27 @@
   </script>
   <style>
     :root {
-      --bg: #040810;
-      --panel: rgba(7, 15, 28, 0.84);
-      --panel-strong: rgba(5, 11, 22, 0.96);
-      --border: rgba(0, 240, 255, 0.24);
-      --border-hot: rgba(255, 42, 95, 0.55);
-      --cyan: #00f0ff;
-      --crimson: #ff2a5f;
-      --amber: #ffb800;
-      --emerald: #00e676;
-      --text: #dce8f8;
-      --muted: #7a93b2;
+      --bg: #040810; --panel: rgba(7, 15, 28, 0.84); --panel-strong: rgba(5, 11, 22, 0.96);
+      --border: rgba(0, 240, 255, 0.24); --border-hot: rgba(255, 42, 95, 0.55);
+      --cyan: #00f0ff; --crimson: #ff2a5f; --amber: #ffb800; --emerald: #00e676;
+      --text: #dce8f8; --muted: #7a93b2;
       --mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
       --sans: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: var(--bg); color: var(--text);
-      font-family: var(--sans); font-size: 13px;
-    }
-
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; }
     #globe-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
-
-    .glass {
-      background: var(--panel);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
-    }
+    .glass { background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 8px 32px rgba(0,0,0,0.55); }
     .mono { font-family: var(--mono); }
     .hidden { display: none !important; }
-
-    button {
-      font-family: var(--mono); font-size: 12px; cursor: pointer;
-      border: 1px solid var(--border); background: rgba(0, 240, 255, 0.08);
-      color: var(--cyan); padding: 7px 11px; border-radius: 4px;
-      transition: all 0.15s ease;
-    }
-    button:hover { background: rgba(0, 240, 255, 0.22); border-color: var(--cyan); }
+    button { font-family: var(--mono); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: rgba(0,240,255,0.08); color: var(--cyan); padding: 7px 11px; border-radius: 4px; transition: all 0.15s ease; }
+    button:hover { background: rgba(0,240,255,0.22); border-color: var(--cyan); }
     button.primary { background: var(--cyan); color: #02101a; font-weight: 700; }
-    button.primary:hover { background: #66f7ff; }
-    button.danger { border-color: var(--border-hot); background: rgba(255, 42, 95, 0.15); color: #ff6b8f; }
-    button.danger:hover { background: rgba(255, 42, 95, 0.32); color: #fff; }
-    button.amber { border-color: rgba(255, 184, 0, 0.5); background: rgba(255, 184, 0, 0.12); color: var(--amber); }
+    button.danger { border-color: var(--border-hot); background: rgba(255,42,95,0.15); color: #ff6b8f; }
+    button.amber { border-color: rgba(255,184,0,0.5); background: rgba(255,184,0,0.12); color: var(--amber); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    input, select {
-      background: rgba(3, 9, 18, 0.92); color: var(--text);
-      border: 1px solid rgba(122, 147, 178, 0.35); border-radius: 4px;
-      padding: 6px 8px; font-family: var(--sans); font-size: 12px; width: 100%;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--cyan); }
-
-    /* ================= 메인 메뉴 ================= */
-    #main-menu {
-      position: fixed; inset: 0; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 48px 64px; pointer-events: none;
-      background: radial-gradient(circle at 65% 50%, transparent 18%, rgba(4, 8, 16, 0.88) 74%);
-    }
+    input, select { background: rgba(3,9,18,0.92); color: var(--text); border: 1px solid rgba(122,147,178,0.35); border-radius: 4px; padding: 6px 8px; font-family: var(--sans); font-size: 12px; width: 100%; }
+    #main-menu { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; padding: 48px 64px; pointer-events: none; background: radial-gradient(circle at 65% 50%, transparent 18%, rgba(4,8,16,0.88) 74%); }
     .menu-left { max-width: 450px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto; }
     .brand-tag { color: var(--cyan); font-family: var(--mono); font-size: 11px; letter-spacing: 2.5px; }
     .brand-title { font-size: 42px; font-weight: 800; letter-spacing: 2px; line-height: 1.08; }
@@ -86,227 +43,113 @@
     .menu-buttons { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
     .menu-buttons button { text-align: left; padding: 11px 16px; font-size: 13px; display: flex; justify-content: space-between; }
     .server-box { padding: 12px; display: flex; flex-direction: column; gap: 7px; }
-    .server-box label { font-size: 10px; color: var(--muted); font-family: var(--mono); }
-
-    /* ================= 모달 ================= */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 40;
-      background: rgba(2, 6, 14, 0.72); backdrop-filter: blur(5px);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-card {
-      width: 100%; max-width: 1080px; max-height: 92vh; overflow-y: auto;
-      padding: 20px 22px; background: var(--panel-strong);
-      border: 1px solid var(--border); border-radius: 8px;
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
-    }
-    .section-title {
-      font-family: var(--mono); font-size: 11px; color: var(--cyan);
-      letter-spacing: 1.4px; margin: 12px 0 7px; text-transform: uppercase;
-    }
-    .badge {
-      display: inline-block; font-family: var(--mono); font-size: 10px;
-      padding: 2px 6px; border-radius: 3px; border: 1px solid var(--border); color: var(--cyan);
-    }
-    .badge.warn { border-color: rgba(255, 184, 0, 0.5); color: var(--amber); }
-    .badge.danger { border-color: var(--border-hot); color: var(--crimson); }
-    .badge.ok { border-color: rgba(0, 230, 118, 0.5); color: var(--emerald); }
-
-    /* ================= 195개국 선택 스튜디오 레이아웃 ================= */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(2,6,14,0.72); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { width: 100%; max-width: 1080px; max-height: 92vh; overflow-y: auto; padding: 20px 22px; background: var(--panel-strong); border: 1px solid var(--border); border-radius: 8px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .section-title { font-family: var(--mono); font-size: 11px; color: var(--cyan); letter-spacing: 1.4px; margin: 12px 0 7px; text-transform: uppercase; }
+    .badge { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 3px; border: 1px solid var(--border); color: var(--cyan); }
+    .badge.warn { border-color: rgba(255,184,0,0.5); color: var(--amber); }
+    .badge.ok { border-color: rgba(0,230,118,0.5); color: var(--emerald); }
     .onboarding-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
-    @media (max-width: 900px) { .onboarding-layout { grid-template-columns: 1fr; } }
-
-    .picker-toolbar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-    .continent-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
-    .pill-btn {
-      font-size: 10px; padding: 4px 8px; border-radius: 3px;
-      background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid rgba(122,147,178,0.28);
-    }
-    .pill-btn.active { background: rgba(0, 240, 255, 0.2); color: var(--cyan); border-color: var(--cyan); }
-
-    .country-table-wrap {
-      height: 290px; overflow-y: auto; border: 1px solid rgba(122, 147, 178, 0.25);
-      border-radius: 5px; background: rgba(2, 7, 15, 0.85);
-    }
+    .picker-toolbar, .continent-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .pill-btn { font-size: 10px; padding: 4px 8px; border-radius: 3px; background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid rgba(122,147,178,0.28); }
+    .pill-btn.active { background: rgba(0,240,255,0.2); color: var(--cyan); border-color: var(--cyan); }
+    .country-table-wrap { height: 290px; overflow-y: auto; border: 1px solid rgba(122,147,178,0.25); border-radius: 5px; background: rgba(2,7,15,0.85); }
     table.country-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.country-table thead th {
-      position: sticky; top: 0; background: #071324; color: var(--muted);
-      font-family: var(--mono); font-size: 10px; text-align: left;
-      padding: 7px 8px; border-bottom: 1px solid var(--border);
-    }
-    table.country-table tbody tr {
-      border-bottom: 1px solid rgba(122, 147, 178, 0.1); cursor: pointer; transition: background 0.12s;
-    }
-    table.country-table tbody tr:hover { background: rgba(0, 240, 255, 0.1); }
-    table.country-table tbody tr.selected { background: rgba(0, 240, 255, 0.22); }
+    table.country-table thead th { position: sticky; top: 0; background: #071324; color: var(--muted); font-family: var(--mono); font-size: 10px; text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    table.country-table tbody tr { border-bottom: 1px solid rgba(122,147,178,0.1); cursor: pointer; }
+    table.country-table tbody tr:hover { background: rgba(0,240,255,0.1); }
+    table.country-table tbody tr.selected { background: rgba(0,240,255,0.22); }
     table.country-table td { padding: 6px 8px; }
-
-    .country-preview {
-      margin-top: 10px; padding: 11px 12px; border-radius: 5px;
-      background: rgba(6, 16, 32, 0.85); border: 1px solid rgba(0, 240, 255, 0.3);
-    }
+    .country-preview { margin-top: 10px; padding: 11px 12px; border-radius: 5px; background: rgba(6,16,32,0.85); border: 1px solid rgba(0,240,255,0.3); }
     .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .kv-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .kv-box { background: rgba(2, 8, 18, 0.7); padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(122,147,178,0.18); }
+    .kv-box { background: rgba(2,8,18,0.7); padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(122,147,178,0.18); }
     .kv-box .k { font-size: 9px; color: var(--muted); font-family: var(--mono); }
     .kv-box .v { font-size: 12px; font-weight: 700; font-family: var(--mono); margin-top: 2px; }
-
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .form-field { display: flex; flex-direction: column; gap: 4px; }
     .form-field label { font-size: 10px; color: var(--muted); font-family: var(--mono); }
-
     .goal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
-    .goal-card {
-      padding: 10px; border: 1px solid rgba(122, 147, 178, 0.3); border-radius: 5px;
-      cursor: pointer; transition: all 0.15s; background: rgba(8, 18, 34, 0.7);
-    }
-    .goal-card.selected { border-color: var(--cyan); background: rgba(0, 240, 255, 0.14); }
-    .goal-card h4 { font-size: 12px; color: #fff; margin-bottom: 4px; }
-    .goal-card p { font-size: 11px; color: var(--muted); line-height: 1.4; }
-
-    /* ================= 인게임 전술 HUD ================= */
+    .goal-card { padding: 10px; border: 1px solid rgba(122,147,178,0.3); border-radius: 5px; cursor: pointer; background: rgba(8,18,34,0.7); }
+    .goal-card.selected { border-color: var(--cyan); background: rgba(0,240,255,0.14); }
     #hud-layer { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
     #hud-layer > * { pointer-events: auto; }
-
-    #top-hud {
-      position: fixed; top: 10px; left: 10px; right: 10px; height: 52px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; gap: 10px;
-    }
+    #top-hud { position: fixed; top: 10px; left: 10px; right: 10px; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px; }
     .hud-metrics { display: flex; gap: 14px; align-items: center; overflow-x: auto; }
     .metric-item { display: flex; flex-direction: column; min-width: 72px; }
     .metric-label { font-family: var(--mono); font-size: 9px; color: var(--muted); }
     .metric-val { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #fff; }
     .hud-controls { display: flex; gap: 7px; align-items: center; }
-
-    #milestone-tracker {
-      position: fixed; top: 72px; left: 10px; width: 275px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .ms-row { display: flex; flex-direction: column; gap: 3px; }
-    .ms-top { display: flex; justify-content: space-between; font-size: 11px; }
+    #milestone-tracker { position: fixed; top: 72px; left: 10px; width: 275px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .progress-track { width: 100%; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.4s; }
-
-    #layer-controls {
-      position: fixed; top: 72px; right: 10px; width: 300px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
-    }
+    #layer-controls { position: fixed; top: 72px; right: 10px; width: 300px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
     .toggle-row { display: flex; flex-wrap: wrap; gap: 5px; }
-    .toggle-btn {
-      font-size: 10px; padding: 4px 7px; border-radius: 3px;
-      background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(122,147,178,0.3);
-    }
-    .toggle-btn.active { background: rgba(0, 240, 255, 0.18); color: var(--cyan); border-color: var(--cyan); }
+    .toggle-btn { font-size: 10px; padding: 4px 7px; border-radius: 3px; background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(122,147,178,0.3); }
+    .toggle-btn.active { background: rgba(0,240,255,0.18); color: var(--cyan); border-color: var(--cyan); }
     .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; }
     .slider-row input[type="range"] { width: 135px; padding: 0; accent-color: var(--cyan); }
-
-    #detail-panel {
-      position: fixed; top: 244px; right: 10px; bottom: 194px; width: 300px;
-      padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
-    }
-
-    #bottom-dock {
-      position: fixed; left: 10px; right: 10px; bottom: 10px; height: 174px;
-      display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px;
-    }
+    #detail-panel { position: fixed; top: 244px; right: 10px; bottom: 194px; width: 300px; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    #bottom-dock { position: fixed; left: 10px; right: 10px; bottom: 10px; height: 174px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
     .dock-box { padding: 10px 12px; display: flex; flex-direction: column; overflow: hidden; }
-    .dock-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: var(--mono); font-size: 11px; color: var(--cyan); margin-bottom: 6px;
-    }
-    .log-stream {
-      flex: 1; overflow-y: auto; font-family: var(--mono); font-size: 11px;
-      line-height: 1.5; display: flex; flex-direction: column; gap: 3px;
-    }
-    .log-line.crisis { color: var(--crimson); }
-    .log-line.warn { color: var(--amber); }
-    .log-line.ok { color: var(--emerald); }
+    .dock-header { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--cyan); margin-bottom: 6px; }
+    .log-stream { flex: 1; overflow-y: auto; font-family: var(--mono); font-size: 11px; line-height: 1.5; display: flex; flex-direction: column; gap: 3px; }
+    .log-line.crisis { color: var(--crimson); } .log-line.warn { color: var(--amber); } .log-line.ok { color: var(--emerald); }
     .chat-input-row { display: flex; gap: 6px; margin-top: 6px; }
-
-    #alert-banner {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      z-index: 35; min-width: 360px; max-width: 580px;
-      padding: 10px 18px; text-align: center; font-family: var(--mono); font-size: 12px;
-      border-radius: 6px; border: 1px solid var(--cyan);
-      background: rgba(4, 14, 28, 0.95); box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
-    }
-    #alert-banner.crisis { border-color: var(--crimson); color: #ff8aa6; box-shadow: 0 0 28px rgba(255, 42, 95, 0.45); }
-
-    .dilemma-opt {
-      width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px;
-      display: flex; flex-direction: column; gap: 4px;
-      background: rgba(8, 20, 38, 0.85); border: 1px solid rgba(0, 240, 255, 0.28);
-    }
-    .dilemma-opt:hover { background: rgba(0, 240, 255, 0.16); border-color: var(--cyan); }
+    #alert-banner { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 35; min-width: 360px; max-width: 580px; padding: 10px 18px; text-align: center; font-family: var(--mono); font-size: 12px; border-radius: 6px; border: 1px solid var(--cyan); background: rgba(4,14,28,0.95); }
+    #alert-banner.crisis { border-color: var(--crimson); color: #ff8aa6; }
+    .dilemma-opt { width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; background: rgba(8,20,38,0.85); border: 1px solid rgba(0,240,255,0.28); }
     .dilemma-opt .opt-title { font-family: var(--sans); font-size: 13px; font-weight: 700; color: #fff; }
     .dilemma-opt .opt-prev { font-family: var(--mono); font-size: 11px; color: var(--amber); }
-
-    #comparison-svg { width: 100%; height: 220px; background: rgba(2, 8, 16, 0.85); border-radius: 4px; border: 1px solid var(--border); }
+    #comparison-svg { width: 100%; height: 220px; background: rgba(2,8,16,0.85); border-radius: 4px; border: 1px solid var(--border); }
   </style>
 </head>
 <body>
   <canvas id="globe-canvas"></canvas>
 
-  <!-- ================= 1. 전체 화면 메인 메뉴 ================= -->
   <div id="main-menu">
     <div class="menu-left">
-      <div class="brand-tag">NATURAL EARTH 110M // THREE.JS WEBGL 2.0 // 202 NATIONS</div>
+      <div class="brand-tag">NATURAL EARTH 110M // THREE.JS WEBGL 2.0 // FULLSTACK</div>
       <h1 class="brand-title">GREY ZONE:<br />EARTH 2027</h1>
       <div class="brand-sub">ONE WORLD. MANY FUTURES.</div>
-
       <div class="menu-buttons">
-        <button class="primary" id="btn-new-game"><span>NEW GAME — 195개국+ 선택 및 세계 초기화</span><span>&rarr;</span></button>
+        <button class="primary" id="btn-new-game"><span>NEW GAME — 국가 선택 및 세계 초기화</span><span>&rarr;</span></button>
         <button id="btn-quick-demo"><span>QUICK LAUNCH — 대한민국 서울 AI 가문 즉시 시작</span><span>DEMO</span></button>
-        <button id="btn-pure-globe"><span>PURE GLOBE — 순수 3D 지구본 · 클릭 관측</span><span>0%</span></button>
+        <button id="btn-pure-globe"><span>PURE GLOBE — 순수 3D 지구본 관측</span><span>0%</span></button>
       </div>
-
       <div class="glass server-box">
-        <label for="api-base-input">FASTAPI BACKEND URL (미연결 시 오프라인 DEMO 폴백)</label>
+        <label class="mono" style="font-size:10px; color:var(--muted);">FASTAPI BACKEND URL (미연결 시 오프라인 DEMO 폴백)</label>
         <div style="display:flex; gap:6px;">
           <input id="api-base-input" type="text" value="http://localhost:8000" />
           <button id="btn-ping-server">PING</button>
         </div>
-        <div id="server-status-text" class="mono" style="font-size:11px; color:var(--amber);">
-          상태: 대기 중 (지구본 벡터 로딩 중...)
-        </div>
-        <div id="atlas-status-text" class="mono" style="font-size:10px; color:var(--cyan);">
-          지도 데이터: Natural Earth 1:110m (world-atlas@2) 불러오는 중...
-        </div>
+        <div id="server-status-text" class="mono" style="font-size:11px; color:var(--amber);">상태: 준비 중...</div>
+        <div id="atlas-status-text" class="mono" style="font-size:10px; color:var(--cyan);">지도 데이터: Natural Earth 1:110m 로딩 중...</div>
       </div>
     </div>
   </div>
 
-  <!-- ================= 2. 195개국 선택 & 세계 초기화 모달 ================= -->
   <div id="onboarding-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <div>
-          <span class="badge">STEP 1 / 2 — GLOBAL NATION PICKER (195 UN + 7 TERRITORIES)</span>
-          <h2 style="margin-top:4px;">국가·지역 선택 및 세계 초기화</h2>
-        </div>
+        <div><span class="badge">STEP 1 / 2 — GLOBAL NATION PICKER</span><h2 style="margin-top:4px;">국가·지역 선택 및 세계 초기화</h2></div>
         <button id="btn-close-onboarding">닫기</button>
       </div>
-
       <div class="onboarding-layout">
-        <!-- 좌측: 195개국 검색 · 대륙 필터 · GDP/인구 정렬 -->
         <div>
           <div class="picker-toolbar">
-            <input id="country-search" type="text" placeholder="국가명(한/영) 또는 ISO3 검색 (예: 대한민국, KOR, 투발루, 대만)..." style="flex:1; min-width:180px;" />
-            <select id="country-sort" style="width:142px;">
+            <input id="country-search" type="text" placeholder="국가명(한/영) 또는 ISO3 검색..." style="flex:1; min-width:180px;" />
+            <select id="country-sort" style="width:140px;">
               <option value="GDP_DESC" selected>GDP 높은 순</option>
               <option value="POP_DESC">인구 많은 순</option>
               <option value="GDPPC_DESC">1인당 GDP 순</option>
-              <option value="NAME_ASC">가나다 이름순</option>
+              <option value="NAME_ASC">이름순</option>
             </select>
-            <button id="btn-random-country" class="amber" title="무작위 국가 선택">무작위</button>
+            <button id="btn-random-country" class="amber">무작위</button>
           </div>
-
           <div class="continent-tabs" id="continent-tabs">
-            <button class="pill-btn active" data-cont="ALL">전체 (202)</button>
+            <button class="pill-btn active" data-cont="ALL">전체</button>
             <button class="pill-btn" data-cont="ASIA">아시아</button>
             <button class="pill-btn" data-cont="EUROPE">유럽</button>
             <button class="pill-btn" data-cont="NORTH_AMERICA">북미</button>
@@ -314,329 +157,122 @@
             <button class="pill-btn" data-cont="AFRICA">아프리카</button>
             <button class="pill-btn" data-cont="OCEANIA">오세아니아</button>
           </div>
-
           <div class="country-table-wrap">
             <table class="country-table">
-              <thead>
-                <tr>
-                  <th style="width:52px;">ISO3</th>
-                  <th>국가 / 지역명</th>
-                  <th style="width:74px;">지위</th>
-                  <th style="width:78px; text-align:right;">GDP($B)</th>
-                  <th style="width:70px; text-align:right;">인구(M)</th>
-                </tr>
-              </thead>
+              <thead><tr><th>ISO3</th><th>국가 / 지역명</th><th>지위</th><th style="text-align:right;">GDP($B)</th><th style="text-align:right;">인구(M)</th></tr></thead>
               <tbody id="country-tbody"></tbody>
             </table>
           </div>
-
-          <!-- 선택한 국가 초기 브리핑 미리보기 -->
           <div class="country-preview" id="selected-country-preview"></div>
         </div>
-
-        <!-- 우측: 세계 유형 · 역할 · 가문/기업 설정 -->
         <div>
           <div class="section-title" style="margin-top:0;">세계 유형 · 시점 · 시드</div>
           <div class="form-grid">
-            <div class="form-field">
-              <label>세계 이름 (world_name)</label>
-              <input id="inp-world-name" value="Earth 2027 Divergence" />
-            </div>
-            <div class="form-field">
-              <label>세계 유형 (world_type)</label>
-              <select id="inp-world-type">
-                <option value="REAL_WORLD">REAL_WORLD (현실 기반)</option>
-                <option value="HISTORICAL">HISTORICAL (역사 재현)</option>
-                <option value="ALTERNATE">ALTERNATE (가상 조건)</option>
-                <option value="CUSTOM_SANDBOX">CUSTOM_SANDBOX</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label>시작 날짜 / 기준일 (Cutoff)</label>
-              <div style="display:flex; gap:5px;">
-                <input id="inp-start-date" value="2027-01-01" />
-                <input id="inp-cutoff-date" value="2026-12-31" />
-              </div>
-            </div>
-            <div class="form-field">
-              <label>난이도 / RNG 시드</label>
-              <div style="display:flex; gap:5px;">
-                <select id="inp-difficulty">
-                  <option value="INTRO">입문</option>
-                  <option value="NORMAL">일반</option>
-                  <option value="EXPERT" selected>전문가</option>
-                  <option value="REALISM">현실주의</option>
-                </select>
-                <input id="inp-seed" type="number" value="20270925" />
-              </div>
-            </div>
+            <div class="form-field"><label>세계 이름</label><input id="inp-world-name" value="Earth 2027 Divergence" /></div>
+            <div class="form-field"><label>세계 유형</label><select id="inp-world-type"><option value="REAL_WORLD">REAL_WORLD</option><option value="HISTORICAL">HISTORICAL</option><option value="ALTERNATE">ALTERNATE</option><option value="CUSTOM_SANDBOX">CUSTOM_SANDBOX</option></select></div>
+            <div class="form-field"><label>시작 날짜 / 기준일</label><div style="display:flex; gap:5px;"><input id="inp-start-date" value="2027-01-01" /><input id="inp-cutoff-date" value="2026-12-31" /></div></div>
+            <div class="form-field"><label>난이도 / 시드</label><div style="display:flex; gap:5px;"><select id="inp-difficulty"><option value="INTRO">입문</option><option value="NORMAL">일반</option><option value="EXPERT" selected>전문가</option><option value="REALISM">현실주의</option></select><input id="inp-seed" type="number" value="20270925" /></div></div>
           </div>
-
-          <div class="section-title">플레이어 역할 선택</div>
+          <div class="section-title">역할 · 기업 · 가문</div>
           <div class="form-grid">
-            <div class="form-field">
-              <label>역할 유형 (role_type)</label>
-              <select id="inp-role">
-                <option value="CORPORATION" selected>CORPORATION (기업 제국 + AI)</option>
-                <option value="NATION">NATION (국가 그랜드 전략)</option>
-                <option value="INDIVIDUAL">INDIVIDUAL (개인 성장 RPG)</option>
-                <option value="ORGANIZATION">ORGANIZATION (전문 정보기관)</option>
-                <option value="INT_ORG">INT_ORG (국제기구)</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label>계정 핸들 / 창업자 이름</label>
-              <div style="display:flex; gap:5px;">
-                <input id="inp-handle" value="player_one" />
-                <input id="inp-fullname" value="이재윤" />
-              </div>
-            </div>
+            <div class="form-field"><label>역할 유형</label><select id="inp-role"><option value="CORPORATION" selected>CORPORATION</option><option value="NATION">NATION</option><option value="INDIVIDUAL">INDIVIDUAL</option><option value="ORGANIZATION">ORGANIZATION</option><option value="INT_ORG">INT_ORG</option></select></div>
+            <div class="form-field"><label>계정 / 이름</label><div style="display:flex; gap:5px;"><input id="inp-handle" value="founder_oh" /><input id="inp-fullname" value="오현우" /></div></div>
+            <div class="form-field"><label>기업명 / 산업</label><div style="display:flex; gap:5px;"><input id="inp-corp-name" value="Myungryun Frontier AI" /><select id="inp-industry"><option value="AI_LAB" selected>AI_LAB</option><option value="SEMICONDUCTOR">SEMICONDUCTOR</option><option value="ENERGY_SMR">ENERGY_SMR</option><option value="DEFENSE">DEFENSE</option></select></div></div>
+            <div class="form-field"><label>가문명 / 지배구조</label><div style="display:flex; gap:5px;"><input id="inp-dynasty-name" value="명륜 가문" /><select id="inp-gov-vehicle"><option value="HOLDING_CO" selected>HOLDING_CO</option><option value="PUBLIC_FOUNDATION">PUBLIC_FOUNDATION</option><option value="DUAL_CLASS">DUAL_CLASS</option><option value="DIRECT">DIRECT</option></select></div></div>
+            <div class="form-field"><label>후계자 이름</label><input id="inp-heir-name" value="오서준" /></div>
+            <div class="form-field"><label>선택 국가</label><input id="inp-selected-country-ro" readonly style="color:var(--cyan); font-weight:700;" value="KOR — 대한민국" /></div>
           </div>
-
-          <div class="section-title">기업 · 가문(Dynasty) 동시 설립</div>
-          <div class="form-grid">
-            <div class="form-field">
-              <label>기업명 / 산업군</label>
-              <div style="display:flex; gap:5px;">
-                <input id="inp-corp-name" value="Myungryun Frontier AI" />
-                <select id="inp-industry">
-                  <option value="AI_LAB" selected>AI_LAB</option>
-                  <option value="SEMICONDUCTOR">SEMICONDUCTOR</option>
-                  <option value="ENERGY_SMR">ENERGY_SMR</option>
-                  <option value="DEFENSE">DEFENSE</option>
-                  <option value="SHIPPING">SHIPPING</option>
-                  <option value="FINANCE">FINANCE</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-field">
-              <label>가문명 / 지배구조</label>
-              <div style="display:flex; gap:5px;">
-                <input id="inp-dynasty-name" value="명륜 가문" />
-                <select id="inp-gov-vehicle">
-                  <option value="HOLDING_CO" selected>HOLDING_CO</option>
-                  <option value="PUBLIC_FOUNDATION">PUBLIC_FOUNDATION</option>
-                  <option value="DUAL_CLASS">DUAL_CLASS</option>
-                  <option value="DIRECT">DIRECT</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-field">
-              <label>지명 후계자 이름</label>
-              <input id="inp-heir-name" value="이세은" />
-            </div>
-            <div class="form-field">
-              <label>선택된 활동 국가 (자동 동기화)</label>
-              <input id="inp-selected-country-ro" readonly style="color:var(--cyan); font-weight:700;" value="KOR — 대한민국" />
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-            <button id="btn-submit-init" class="primary" style="padding:9px 16px;">
-              스냅샷 생성 및 시작 브리핑 받기 &rarr;
-            </button>
-          </div>
+          <div style="display:flex; justify-content:flex-end; margin-top:16px;"><button id="btn-submit-init" class="primary">스냅샷 생성 및 브리핑 &rarr;</button></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= 3. 시작 브리핑 & 장기 목표 선택 모달 ================= -->
   <div id="briefing-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width: 820px;">
-      <div class="modal-header">
-        <div>
-          <span class="badge ok">STEP 2 / 2 — INITIAL SNAPSHOT VERIFIED</span>
-          <h2 id="brief-title" style="margin-top:4px;">시작 브리핑</h2>
-        </div>
-        <span id="brief-meta" class="mono" style="font-size:11px; color:var(--muted);"></span>
-      </div>
+    <div class="modal-card" style="max-width:820px;">
+      <div class="modal-header"><div><span class="badge ok">STEP 2 / 2 — INITIAL SNAPSHOT</span><h2 id="brief-title" style="margin-top:4px;">시작 브리핑</h2></div><span id="brief-meta" class="mono" style="font-size:11px; color:var(--muted);"></span></div>
       <div id="brief-notice" style="font-size:11px; color:var(--amber); margin-bottom:10px;"></div>
       <div id="brief-stats" class="kv-grid-4" style="margin-bottom:12px;"></div>
-      <div class="section-title">초기 구조적 과제 진단</div>
+      <div class="section-title">구조적 과제</div>
       <ul id="brief-challenges" style="padding-left:18px; font-size:12px; line-height:1.6; color:#ffd6d6;"></ul>
-      <div class="section-title">장기 전략 목표 선택 (1~3개 &rarr; 좌상단 마일스톤 트래커 등록)</div>
+      <div class="section-title">장기 목표 선택 (1~3개)</div>
       <div id="brief-goals" class="goal-grid"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
-        <span id="goal-select-count" class="mono" style="font-size:12px; color:var(--cyan);">선택된 목표: 0 / 3</span>
-        <button id="btn-confirm-goals" class="primary" disabled>목표 확정 및 작전 개시 &rarr;</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <span id="goal-select-count" class="mono" style="font-size:12px; color:var(--cyan);">선택: 0 / 3</span>
+        <button id="btn-confirm-goals" class="primary" disabled>작전 개시 &rarr;</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= 4. 실시간 딜레마 카드 모달 ================= -->
   <div id="dilemma-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width: 640px; border-color: var(--amber);">
-      <div class="modal-header">
-        <div>
-          <span id="dil-badge" class="badge warn">DILEMMA EVENT</span>
-          <h2 id="dil-title" style="margin-top:6px;">위기 딜레마</h2>
-        </div>
-        <span id="dil-date" class="mono" style="font-size:11px; color:var(--muted);"></span>
-      </div>
-      <p id="dil-summary" style="font-size:13px; line-height:1.6; margin-bottom:16px; color:#e6f0ff;"></p>
+    <div class="modal-card" style="max-width:640px; border-color:var(--amber);">
+      <div class="modal-header"><div><span id="dil-badge" class="badge warn">DILEMMA</span><h2 id="dil-title" style="margin-top:6px;">위기 딜레마</h2></div><span id="dil-date" class="mono" style="font-size:11px;"></span></div>
+      <p id="dil-summary" style="font-size:13px; line-height:1.6; margin-bottom:16px;"></p>
       <div id="dil-options"></div>
     </div>
   </div>
 
-  <!-- ================= 5. 3계층 세계 비교 모달 ================= -->
   <div id="comparison-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width: 720px;">
-      <div class="modal-header">
-        <div>
-          <span class="badge">3-LAYER COMPARISON</span>
-          <h2 style="margin-top:4px;">현실 세계 vs. 초기 스냅샷 vs. 내 가상 세계</h2>
-        </div>
-        <button id="btn-close-comparison">닫기</button>
-      </div>
+    <div class="modal-card" style="max-width:720px;">
+      <div class="modal-header"><div><span class="badge">3-LAYER COMPARISON</span><h2 style="margin-top:4px;">현실 vs. 스냅샷 vs. 가상 세계</h2></div><button id="btn-close-comparison">닫기</button></div>
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <select id="comp-metric" style="max-width:220px;">
-          <option value="GDP_NOMINAL">GDP_NOMINAL ($B)</option>
-          <option value="DEBT_TO_GDP">DEBT_TO_GDP</option>
-          <option value="BOND_YIELD_10Y">BOND_YIELD_10Y</option>
-          <option value="OADR">OADR (노년부양비)</option>
-        </select>
+        <select id="comp-metric" style="max-width:220px;"><option value="GDP_NOMINAL">GDP_NOMINAL ($B)</option><option value="DEBT_TO_GDP">DEBT_TO_GDP</option><option value="BOND_YIELD_10Y">BOND_YIELD_10Y</option><option value="OADR">OADR</option></select>
         <button id="btn-refresh-comparison">조회</button>
-        <span class="mono" style="font-size:11px; color:var(--muted); align-self:center;">
-          청록: 가상 세계 | 주황 점선: 초기 실제값 | 초록: 이후 실제값
-        </span>
       </div>
       <svg id="comparison-svg" viewBox="0 0 660 220"></svg>
       <div id="comp-disclaimer" style="font-size:11px; color:var(--muted); margin-top:8px;"></div>
     </div>
   </div>
 
-  <!-- ================= 6. 인게임 195개국 검색 점프 모달 ================= -->
-  <div id="directory-modal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width: 680px;">
-      <div class="modal-header">
-        <div>
-          <span class="badge">GLOBAL DIRECTORY</span>
-          <h2 style="margin-top:4px;">전 세계 202개 국가·지역 탐색 및 카메라 이동</h2>
-        </div>
-        <button id="btn-close-directory">닫기</button>
-      </div>
-      <div class="picker-toolbar">
-        <input id="dir-search" type="text" placeholder="국가명 또는 ISO3 검색..." style="flex:1;" />
-        <select id="dir-sort" style="width:140px;">
-          <option value="GDP_DESC">GDP 높은 순</option>
-          <option value="POP_DESC">인구 많은 순</option>
-          <option value="NAME_ASC">이름순</option>
-        </select>
-      </div>
-      <div class="country-table-wrap" style="height: 360px;">
-        <table class="country-table">
-          <thead>
-            <tr><th>ISO3</th><th>국가 / 지역명</th><th>대륙</th><th style="text-align:right;">GDP($B)</th><th style="text-align:right;">인구(M)</th></tr>
-          </thead>
-          <tbody id="dir-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= 7. 인게임 전술 HUD ================= -->
   <div id="hud-layer" class="hidden">
     <div id="alert-banner" class="hidden"></div>
-
     <div id="top-hud" class="glass">
       <div class="hud-metrics">
-        <div class="metric-item"><span class="metric-label">GAME DATE</span><span class="metric-val" id="hud-date">2027-01-01</span></div>
+        <div class="metric-item"><span class="metric-label">DATE</span><span class="metric-val" id="hud-date">2027-01-01</span></div>
         <div class="metric-item"><span class="metric-label">NATION</span><span class="metric-val" id="hud-nation" style="color:var(--cyan);">KOR</span></div>
         <div class="metric-item"><span class="metric-label">GDP ($B)</span><span class="metric-val" id="hud-gdp">1,950</span></div>
-        <div class="metric-item"><span class="metric-label">CREDIT / 10Y</span><span class="metric-val" id="hud-credit">A / 4.2%</span></div>
-        <div class="metric-item"><span class="metric-label">TRUST / TENSION</span><span class="metric-val" id="hud-trust" style="color:var(--emerald);">65% / 22%</span></div>
+        <div class="metric-item"><span class="metric-label">CREDIT</span><span class="metric-val" id="hud-credit">A / 4.2%</span></div>
         <div class="metric-item"><span class="metric-label">TIER / XP</span><span class="metric-val" id="hud-tier" style="color:var(--cyan);">T1 · 0 XP</span></div>
         <div class="metric-item"><span class="metric-label">SYNC</span><span class="metric-val" id="hud-ws" style="color:var(--amber);">DEMO</span></div>
       </div>
       <div class="hud-controls">
         <button id="btn-tick-1" class="primary">+1분기</button>
         <button id="btn-tick-4">+1년</button>
-        <button id="btn-open-directory">195국 검색</button>
         <button id="btn-spawn-dilemma" class="amber">딜레마</button>
         <button id="btn-open-comparison">세계 비교</button>
-        <button id="btn-toggle-audio">SFX ON</button>
       </div>
     </div>
-
     <div id="milestone-tracker" class="glass">
-      <div class="dock-header" style="margin-bottom:2px;">
-        <span>ACTIVE MILESTONES</span>
-        <span id="hud-role-badge" class="badge">CORP</span>
-      </div>
+      <div class="dock-header"><span>ACTIVE MILESTONES</span><span id="hud-role-badge" class="badge">CORP</span></div>
       <div id="milestone-list" style="display:flex; flex-direction:column; gap:7px;"></div>
     </div>
-
     <div id="layer-controls" class="glass">
-      <div class="dock-header" style="margin-bottom:2px;">
-        <span>TACTICAL INFRA &amp; NATURAL EARTH</span>
-        <span id="atlas-hud-badge" class="badge">110M</span>
-      </div>
+      <div class="dock-header"><span>TACTICAL INFRA &amp; MAP</span><span id="atlas-hud-badge" class="badge">110M</span></div>
       <div class="toggle-row">
         <button class="toggle-btn active" data-layer="cables">[CABLES]</button>
         <button class="toggle-btn active" data-layer="satellites">[LEO SAT]</button>
         <button class="toggle-btn active" data-layer="arcs">[ARCS]</button>
         <button class="toggle-btn active" data-layer="vessels">[VESSELS]</button>
-        <button class="toggle-btn active" data-layer="pins">[PINS]</button>
         <button class="toggle-btn active" data-layer="rotate">[SPIN]</button>
       </div>
-      <div class="slider-row">
-        <span class="mono">MAP MODE</span>
-        <select id="overlay-mode" style="width:160px; padding:3px 6px;">
-          <option value="POLITICAL">정치 지도 (기본 35%)</option>
-          <option value="ECONOMIC">경제·GDP 지도</option>
-          <option value="HEGEMONY">4대 패권 지도</option>
-          <option value="INTEL">정보전·인지 오염</option>
-          <option value="NONE">순수 지구본 (0%)</option>
-        </select>
-      </div>
-      <div class="slider-row">
-        <span class="mono">OPACITY <b id="opacity-val">35%</b></span>
-        <input id="overlay-opacity" type="range" min="0" max="100" value="35" />
-      </div>
-      <div class="slider-row">
-        <span class="mono">TERRAIN <b id="bump-val">1.6x</b></span>
-        <input id="terrain-bump" type="range" min="0" max="40" value="16" />
-      </div>
+      <div class="slider-row"><span class="mono">MAP MODE</span><select id="overlay-mode" style="width:160px; padding:3px 6px;"><option value="POLITICAL">정치 지도</option><option value="ECONOMIC">경제·GDP</option><option value="HEGEMONY">4대 패권</option><option value="INTEL">정보전</option><option value="NONE">순수 지구본</option></select></div>
+      <div class="slider-row"><span class="mono">OPACITY <b id="opacity-val">35%</b></span><input id="overlay-opacity" type="range" min="0" max="100" value="35" /></div>
+      <div class="slider-row"><span class="mono">TERRAIN <b id="bump-val">1.6x</b></span><input id="terrain-bump" type="range" min="0" max="40" value="16" /></div>
     </div>
-
     <div id="detail-panel" class="glass">
-      <div class="dock-header" style="margin-bottom:0;">
-        <span id="node-title">KOR // 대한민국</span>
-        <span id="node-tag" class="badge">UN_MEMBER</span>
-      </div>
+      <div class="dock-header"><span id="node-title">KOR // 대한민국</span><span id="node-tag" class="badge">UN_MEMBER</span></div>
       <div id="node-kpis" class="kv-grid"></div>
-      <div class="section-title" style="margin:6px 0 4px;">전술 · 첩보 액션</div>
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        <button id="btn-fuse-intel">NATO 첩보 교차 검증 (A~F / 1~6)</button>
-        <button id="btn-imint-scan" class="amber">LEO 위성 정찰 (IMINT 무료 패스)</button>
-        <button id="btn-sim-sabotage" class="danger">해저 케이블 사보타주 테스트</button>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+        <button id="btn-fuse-intel">NATO 첩보 교차 검증</button>
+        <button id="btn-imint-scan" class="amber">LEO 위성 정찰 (IMINT)</button>
+        <button id="btn-sim-sabotage" class="danger">해저 케이블 사보타주</button>
       </div>
-      <div class="section-title" style="margin:8px 0 4px;">획득 영구 트레잇 (Traits)</div>
-      <div id="traits-box" style="display:flex; flex-wrap:wrap; gap:5px; font-size:11px; color:var(--muted);">
-        아직 획득한 트레잇이 없습니다.
-      </div>
+      <div class="section-title">영구 트레잇</div>
+      <div id="traits-box" style="display:flex; flex-wrap:wrap; gap:5px; font-size:11px; color:var(--muted);">없음</div>
     </div>
-
     <div id="bottom-dock">
-      <div class="glass dock-box">
-        <div class="dock-header">
-          <span>SIGINT / CHRONICLE FEED</span>
-          <span id="ws-seq-label" style="color:var(--muted);">SEQ #0</span>
-        </div>
-        <div id="log-stream" class="log-stream"></div>
-      </div>
-      <div class="glass dock-box">
-        <div class="dock-header">
-          <span>MULTIPLAYER WORLD CHAT</span>
-          <span id="online-count" style="color:var(--emerald);">ONLINE: 1</span>
-        </div>
-        <div id="chat-stream" class="log-stream"></div>
-        <div class="chat-input-row">
-          <input id="chat-input" type="text" placeholder="월드 채팅 메시지 입력 (Enter)..." />
-          <button id="btn-send-chat">전송</button>
-        </div>
-      </div>
+      <div class="glass dock-box"><div class="dock-header"><span>SIGINT / CHRONICLE</span><span id="ws-seq-label">SEQ #0</span></div><div id="log-stream" class="log-stream"></div></div>
+      <div class="glass dock-box"><div class="dock-header"><span>WORLD CHAT</span><span id="online-count" style="color:var(--emerald);">ONLINE: 1</span></div><div id="chat-stream" class="log-stream"></div><div class="chat-input-row"><input id="chat-input" type="text" placeholder="메시지 입력..." /><button id="btn-send-chat">전송</button></div></div>
     </div>
   </div>
 
@@ -645,1531 +281,326 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import * as topojson from 'topojson-client';
 
-    /* =========================================================================
-       1. 195개국 (UN 회원국 193 + 옵서버 2) + 7개 자치·분쟁지역 통합 레지스트리
-       포맷: [iso3, isoNum(world-atlas id), ko, en, continent, capital, lat, lon, gdpBn, popM, status]
-       참고: 초기 수치는 공개 통계(World Bank/IMF 추정치) 기반 참조값이며 백엔드 연결 시 rw_observations로 갱신됨.
-       ========================================================================= */
     const RAW_COUNTRIES = [
-      // === ASIA (49 UN/Observer + 3 Territories) ===
       ['KOR','410','대한민국','South Korea','ASIA','서울',37.56,126.97,1950,51.4,'UN_MEMBER'],
-      ['JPN','392','일본','Japan','ASIA','도쿄',35.68,139.69,4310,123.5,'UN_MEMBER'],
+      ['USA','840','미국','United States','NORTH_AMERICA','워싱턴 D.C.',38.90,-77.03,30100,341.0,'UN_MEMBER'],
       ['CHN','156','중국','China','ASIA','베이징',39.90,116.40,18900,1408.0,'UN_MEMBER'],
-      ['IND','356','인도','India','ASIA','뉴델리',28.61,77.21,4190,1442.0,'UN_MEMBER'],
-      ['IDN','360','인도네시아','Indonesia','ASIA','자카르타',-6.21,106.85,1490,281.0,'UN_MEMBER'],
-      ['SAU','682','사우디아라비아','Saudi Arabia','ASIA','리야드',24.71,46.68,1140,36.9,'UN_MEMBER'],
-      ['TUR','792','튀르키예','Turkey','ASIA','앙카라',39.93,32.86,1280,85.8,'UN_MEMBER'],
-      ['TWN','158','대만','Taiwan','ASIA','타이베이',25.03,121.56,810,23.4,'DISPUTED'],
-      ['SGP','702','싱가포르','Singapore','ASIA','싱가포르',1.35,103.82,535,6.0,'UN_MEMBER'],
-      ['THA','764','태국','Thailand','ASIA','방콕',13.76,100.50,545,71.7,'UN_MEMBER'],
-      ['ARE','784','아랍에미리트','United Arab Emirates','ASIA','아부다비',24.45,54.37,540,10.2,'UN_MEMBER'],
-      ['ISR','376','이스라엘','Israel','ASIA','예루살렘',31.77,35.21,530,9.9,'UN_MEMBER'],
-      ['PHL','608','필리핀','Philippines','ASIA','마닐라',14.60,120.98,480,117.3,'UN_MEMBER'],
-      ['VNM','704','베트남','Vietnam','ASIA','하노이',21.03,105.85,475,100.3,'UN_MEMBER'],
-      ['BGD','050','방글라데시','Bangladesh','ASIA','다카',23.81,90.41,460,173.0,'UN_MEMBER'],
-      ['MYS','458','말레이시아','Malaysia','ASIA','쿠알라룸푸르',3.14,101.69,445,34.3,'UN_MEMBER'],
-      ['IRN','364','이란','Iran','ASIA','테헤란',35.69,51.39,435,89.2,'UN_MEMBER'],
-      ['HKG','344','홍콩','Hong Kong','ASIA','홍콩',22.32,114.17,410,7.5,'AUTONOMOUS'],
-      ['PAK','586','파키스탄','Pakistan','ASIA','이슬라마바드',33.68,73.05,375,241.5,'UN_MEMBER'],
-      ['KAZ','398','카자흐스탄','Kazakhstan','ASIA','아스타나',51.17,71.47,295,20.1,'UN_MEMBER'],
-      ['IRQ','368','이라크','Iraq','ASIA','바그다드',33.31,44.37,265,45.5,'UN_MEMBER'],
-      ['QAT','634','카타르','Qatar','ASIA','도하',25.29,51.53,225,2.9,'UN_MEMBER'],
-      ['KWT','414','쿠웨이트','Kuwait','ASIA','쿠웨이트시티',29.38,47.98,165,4.3,'UN_MEMBER'],
-      ['OMN','512','오만','Oman','ASIA','무스카트',23.59,58.41,112,4.7,'UN_MEMBER'],
-      ['UZB','860','우즈베키스탄','Uzbekistan','ASIA','타슈켄트',41.30,69.24,108,36.8,'UN_MEMBER'],
-      ['LKA','144','스리랑카','Sri Lanka','ASIA','콜롬보',6.93,79.86,86,22.0,'UN_MEMBER'],
-      ['AZE','031','아제르바이잔','Azerbaijan','ASIA','바쿠',40.41,49.87,78,10.2,'UN_MEMBER'],
-      ['TKM','795','투르크메니스탄','Turkmenistan','ASIA','아슈하바트',37.96,58.33,72,6.5,'UN_MEMBER'],
-      ['MMR','104','미얀마','Myanmar','ASIA','네피도',19.76,96.07,68,54.6,'UN_MEMBER'],
-      ['MAC','446','마카오','Macau','ASIA','마카오',22.20,113.54,54,0.7,'AUTONOMOUS'],
-      ['JOR','400','요르단','Jordan','ASIA','암만',31.95,35.93,53,11.4,'UN_MEMBER'],
-      ['BHR','048','바레인','Bahrain','ASIA','마나마',26.23,50.59,48,1.5,'UN_MEMBER'],
-      ['NPL','524','네팔','Nepal','ASIA','카트만두',27.72,85.32,45,30.9,'UN_MEMBER'],
-      ['KHM','116','캄보디아','Cambodia','ASIA','프놈펜',11.56,104.92,44,17.0,'UN_MEMBER'],
-      ['CYP','196','키프로스','Cyprus','ASIA','니코시아',35.19,33.38,36,1.3,'UN_MEMBER'],
-      ['GEO','268','조지아','Georgia','ASIA','트빌리시',41.72,44.83,33,3.7,'UN_MEMBER'],
-      ['PRK','408','북한','North Korea','ASIA','평양',39.04,125.76,30,26.2,'UN_MEMBER'],
-      ['ARM','051','아르메니아','Armenia','ASIA','예레반',40.18,44.51,26,2.8,'UN_MEMBER'],
-      ['MNG','496','몽골','Mongolia','ASIA','울란바토르',47.89,106.91,23,3.5,'UN_MEMBER'],
-      ['LBN','422','레바논','Lebanon','ASIA','베이루트',33.89,35.50,22,5.4,'UN_MEMBER'],
-      ['YEM','887','예멘','Yemen','ASIA','사나',15.37,44.19,21,34.4,'UN_MEMBER'],
-      ['SYR','760','시리아','Syria','ASIA','다마스쿠스',33.51,36.28,20,23.2,'UN_MEMBER'],
-      ['AFG','004','아프가니스탄','Afghanistan','ASIA','카불',34.55,69.21,18,42.2,'UN_MEMBER'],
-      ['PSE','275','팔레스타인','Palestine','ASIA','라말라',31.90,35.20,17,5.4,'UN_OBSERVER'],
-      ['BRN','096','브루나이','Brunei','ASIA','반다르스리브가완',4.90,114.94,16,0.45,'UN_MEMBER'],
-      ['LAO','418','라오스','Laos','ASIA','비엔티안',17.97,102.63,16,7.6,'UN_MEMBER'],
-      ['KGZ','417','키르기스스탄','Kyrgyzstan','ASIA','비슈케크',42.87,74.57,15,7.1,'UN_MEMBER'],
-      ['TJK','762','타지키스탄','Tajikistan','ASIA','두샨베',38.56,68.77,13,10.2,'UN_MEMBER'],
-      ['MDV','462','몰디브','Maldives','ASIA','말레',4.18,73.51,7.2,0.52,'UN_MEMBER'],
-      ['BTN','064','부탄','Bhutan','ASIA','팀부',27.47,89.64,3.1,0.79,'UN_MEMBER'],
-      ['TLS','626','동티모르','Timor-Leste','ASIA','딜리',-8.56,125.57,2.2,1.36,'UN_MEMBER'],
-
-      // === EUROPE (44 UN/Observer + 1 Disputed) ===
       ['DEU','276','독일','Germany','EUROPE','베를린',52.52,13.40,4680,84.4,'UN_MEMBER'],
+      ['JPN','392','일본','Japan','ASIA','도쿄',35.68,139.69,4310,123.5,'UN_MEMBER'],
+      ['IND','356','인도','India','ASIA','뉴델리',28.61,77.21,4190,1442.0,'UN_MEMBER'],
       ['GBR','826','영국','United Kingdom','EUROPE','런던',51.50,-0.12,3590,68.3,'UN_MEMBER'],
       ['FRA','250','프랑스','France','EUROPE','파리',48.86,2.35,3180,68.2,'UN_MEMBER'],
       ['ITA','380','이탈리아','Italy','EUROPE','로마',41.90,12.50,2380,58.9,'UN_MEMBER'],
+      ['BRA','076','브라질','Brazil','SOUTH_AMERICA','브라질리아',-15.79,-47.88,2330,216.4,'UN_MEMBER'],
+      ['CAN','124','캐나다','Canada','NORTH_AMERICA','오타와',45.42,-75.70,2240,41.0,'UN_MEMBER'],
       ['RUS','643','러시아','Russia','EUROPE','모스크바',55.75,37.61,2180,143.8,'UN_MEMBER'],
+      ['MEX','484','멕시코','Mexico','NORTH_AMERICA','멕시코시티',19.43,-99.13,1860,129.7,'UN_MEMBER'],
+      ['AUS','036','호주','Australia','OCEANIA','캔버라',-35.28,149.13,1820,27.1,'UN_MEMBER'],
       ['ESP','724','스페인','Spain','EUROPE','마드리드',40.42,-3.70,1740,48.6,'UN_MEMBER'],
+      ['IDN','360','인도네시아','Indonesia','ASIA','자카르타',-6.21,106.85,1490,281.0,'UN_MEMBER'],
+      ['TUR','792','튀르키예','Turkey','ASIA','앙카라',39.93,32.86,1280,85.8,'UN_MEMBER'],
       ['NLD','528','네덜란드','Netherlands','EUROPE','암스테르담',52.37,4.90,1210,17.9,'UN_MEMBER'],
+      ['SAU','682','사우디아라비아','Saudi Arabia','ASIA','리야드',24.71,46.68,1140,36.9,'UN_MEMBER'],
       ['CHE','756','스위스','Switzerland','EUROPE','베른',46.95,7.45,945,8.9,'UN_MEMBER'],
       ['POL','616','폴란드','Poland','EUROPE','바르샤바',52.23,21.01,880,36.8,'UN_MEMBER'],
+      ['TWN','158','대만','Taiwan','ASIA','타이베이',25.03,121.56,810,23.4,'DISPUTED'],
       ['BEL','056','벨기에','Belgium','EUROPE','브뤼셀',50.85,4.35,665,11.8,'UN_MEMBER'],
       ['SWE','752','스웨덴','Sweden','EUROPE','스톡홀름',59.33,18.07,635,10.6,'UN_MEMBER'],
-      ['IRL','372','아일랜드','Ireland','EUROPE','더블린',53.35,-6.26,575,5.3,'UN_MEMBER'],
-      ['AUT','040','오스트리아','Austria','EUROPE','빈',48.21,16.37,540,9.1,'UN_MEMBER'],
-      ['NOR','578','노르웨이','Norway','EUROPE','오슬로',59.91,10.75,510,5.5,'UN_MEMBER'],
-      ['DNK','208','덴마크','Denmark','EUROPE','코펜하겐',55.68,12.57,420,6.0,'UN_MEMBER'],
-      ['ROU','642','루마니아','Romania','EUROPE','부쿠레슈티',44.43,26.10,375,19.0,'UN_MEMBER'],
-      ['CZE','203','체코','Czechia','EUROPE','프라하',50.08,14.44,348,10.9,'UN_MEMBER'],
-      ['FIN','246','핀란드','Finland','EUROPE','헬싱키',60.17,24.94,315,5.6,'UN_MEMBER'],
-      ['PRT','620','포르투갈','Portugal','EUROPE','리스본',38.72,-9.14,305,10.6,'UN_MEMBER'],
-      ['GRC','300','그리스','Greece','EUROPE','아테네',37.98,23.73,255,10.4,'UN_MEMBER'],
-      ['HUN','348','헝가리','Hungary','EUROPE','부다페스트',47.50,19.04,228,9.6,'UN_MEMBER'],
-      ['UKR','804','우크라이나','Ukraine','EUROPE','키이우',50.45,30.52,195,36.7,'UN_MEMBER'],
-      ['SVK','703','슬로바키아','Slovakia','EUROPE','브라티슬라바',48.15,17.11,142,5.4,'UN_MEMBER'],
-      ['BGR','100','불가리아','Bulgaria','EUROPE','소피아',42.70,23.32,110,6.4,'UN_MEMBER'],
-      ['LUX','442','룩셈부르크','Luxembourg','EUROPE','룩셈부르크',49.61,6.13,92,0.67,'UN_MEMBER'],
-      ['HRV','191','크로아티아','Croatia','EUROPE','자그레브',45.81,15.98,90,3.85,'UN_MEMBER'],
-      ['SRB','688','세르비아','Serbia','EUROPE','베오그라드',44.79,20.45,84,6.6,'UN_MEMBER'],
-      ['LTU','440','리투아니아','Lithuania','EUROPE','빌뉴스',54.69,25.28,83,2.87,'UN_MEMBER'],
-      ['BLR','112','벨라루스','Belarus','EUROPE','민스크',53.90,27.57,74,9.2,'UN_MEMBER'],
-      ['SVN','705','슬로베니아','Slovenia','EUROPE','류블랴나',46.06,14.51,73,2.12,'UN_MEMBER'],
-      ['LVA','428','라트비아','Latvia','EUROPE','리가',56.95,24.11,46,1.88,'UN_MEMBER'],
-      ['EST','233','에스토니아','Estonia','EUROPE','탈린',59.44,24.75,43,1.37,'UN_MEMBER'],
-      ['ISL','352','아이슬란드','Iceland','EUROPE','레이캬비크',64.15,-21.94,33,0.39,'UN_MEMBER'],
-      ['BIH','070','보스니아 헤르체고비나','Bosnia and Herzegovina','EUROPE','사라예보',43.86,18.41,29,3.2,'UN_MEMBER'],
-      ['ALB','008','알바니아','Albania','EUROPE','티라나',41.33,19.82,25,2.75,'UN_MEMBER'],
-      ['MLT','470','몰타','Malta','EUROPE','발레타',35.90,14.51,23,0.55,'UN_MEMBER'],
-      ['MDA','498','몰도바','Moldova','EUROPE','키시너우',47.01,28.86,18,2.5,'UN_MEMBER'],
-      ['MKD','807','북마케도니아','North Macedonia','EUROPE','스코페',41.99,21.43,16,1.83,'UN_MEMBER'],
-      ['XKX','-99','코소보','Kosovo','EUROPE','프리슈티나',42.66,21.17,11,1.76,'DISPUTED'],
-      ['MCO','492','모나코','Monaco','EUROPE','모나코',43.73,7.42,9.5,0.04,'UN_MEMBER'],
-      ['MNE','499','몬테네그로','Montenegro','EUROPE','포드고리차',42.44,19.26,8.0,0.62,'UN_MEMBER'],
-      ['LIE','438','리히텐슈타인','Liechtenstein','EUROPE','파두츠',47.14,9.52,7.8,0.04,'UN_MEMBER'],
-      ['AND','020','안도라','Andorra','EUROPE','안도라라베야',42.51,1.52,3.9,0.08,'UN_MEMBER'],
-      ['SMR','674','산마리노','San Marino','EUROPE','산마리노',43.94,12.46,2.0,0.03,'UN_MEMBER'],
-      ['VAT','336','바티칸 시국','Vatican City','EUROPE','바티칸',41.90,12.45,0.02,0.001,'UN_OBSERVER'],
-
-      // === NORTH AMERICA (23 UN + 2 Territories) ===
-      ['USA','840','미국','United States','NORTH_AMERICA','워싱턴 D.C.',38.90,-77.03,30100,341.0,'UN_MEMBER'],
-      ['CAN','124','캐나다','Canada','NORTH_AMERICA','오타와',45.42,-75.70,2240,41.0,'UN_MEMBER'],
-      ['MEX','484','멕시코','Mexico','NORTH_AMERICA','멕시코시티',19.43,-99.13,1860,129.7,'UN_MEMBER'],
-      ['DOM','214','도미니카 공화국','Dominican Republic','NORTH_AMERICA','산토도밍고',18.49,-69.93,128,11.3,'UN_MEMBER'],
-      ['PRI','630','푸에르토리코','Puerto Rico','NORTH_AMERICA','산후안',18.47,-66.11,122,3.2,'AUTONOMOUS'],
-      ['GTM','320','과테말라','Guatemala','NORTH_AMERICA','과테말라시티',14.63,-90.51,112,18.1,'UN_MEMBER'],
-      ['CRI','188','코스타리카','Costa Rica','NORTH_AMERICA','산호세',9.93,-84.09,96,5.2,'UN_MEMBER'],
-      ['CUB','192','쿠바','Cuba','NORTH_AMERICA','아바나',23.11,-82.37,95,11.0,'UN_MEMBER'],
-      ['PAN','591','파나마','Panama','NORTH_AMERICA','파나마시티',8.98,-79.52,88,4.5,'UN_MEMBER'],
-      ['SLV','222','엘살바도르','El Salvador','NORTH_AMERICA','산살바도르',13.69,-89.22,36,6.3,'UN_MEMBER'],
-      ['HND','340','온두라스','Honduras','NORTH_AMERICA','테구시갈파',14.07,-87.19,36,10.6,'UN_MEMBER'],
-      ['TTO','780','트리니다드 토바고','Trinidad and Tobago','NORTH_AMERICA','포트오브스페인',10.66,-61.51,29,1.5,'UN_MEMBER'],
-      ['HTI','332','아이티','Haiti','NORTH_AMERICA','포르토프랭스',18.54,-72.34,24,11.7,'UN_MEMBER'],
-      ['JAM','388','자메이카','Jamaica','NORTH_AMERICA','킹스턴',18.01,-76.80,20,2.8,'UN_MEMBER'],
-      ['NIC','558','니카라과','Nicaragua','NORTH_AMERICA','마나과',12.11,-86.24,19,7.0,'UN_MEMBER'],
-      ['BHS','044','바하마','Bahamas','NORTH_AMERICA','나소',25.04,-77.35,14.5,0.41,'UN_MEMBER'],
-      ['BRB','052','바베이도스','Barbados','NORTH_AMERICA','브리지타운',13.10,-59.62,6.8,0.28,'UN_MEMBER'],
-      ['GRL','304','그린란드','Greenland','NORTH_AMERICA','누크',64.18,-51.72,3.5,0.06,'AUTONOMOUS'],
-      ['BLZ','084','벨리즈','Belize','NORTH_AMERICA','벨모판',17.25,-88.77,3.4,0.41,'UN_MEMBER'],
-      ['LCA','662','세인트루시아','Saint Lucia','NORTH_AMERICA','캐스트리스',14.01,-60.99,2.6,0.18,'UN_MEMBER'],
-      ['ATG','028','앤티가 바부다','Antigua and Barbuda','NORTH_AMERICA','세인트존스',17.12,-61.85,2.2,0.09,'UN_MEMBER'],
-      ['GRD','308','그레나다','Grenada','NORTH_AMERICA','세인트조지스',12.06,-61.75,1.4,0.12,'UN_MEMBER'],
-      ['KNA','659','세인트키츠 네비스','Saint Kitts and Nevis','NORTH_AMERICA','바스테르',17.30,-62.72,1.1,0.05,'UN_MEMBER'],
-      ['VCT','670','세인트빈센트 그레나딘','Saint Vincent and the Grenadines','NORTH_AMERICA','킹스타운',13.16,-61.22,1.1,0.10,'UN_MEMBER'],
-      ['DMA','212','도미니카 연방','Dominica','NORTH_AMERICA','로조',15.30,-61.39,0.7,0.07,'UN_MEMBER'],
-
-      // === SOUTH AMERICA (12 UN) ===
-      ['BRA','076','브라질','Brazil','SOUTH_AMERICA','브라질리아',-15.79,-47.88,2330,216.4,'UN_MEMBER'],
       ['ARG','032','아르헨티나','Argentina','SOUTH_AMERICA','부에노스아이레스',-34.60,-58.38,630,46.6,'UN_MEMBER'],
-      ['COL','170','콜롬비아','Colombia','SOUTH_AMERICA','보고타',4.71,-74.07,415,52.2,'UN_MEMBER'],
-      ['CHL','152','칠레','Chile','SOUTH_AMERICA','산티아고',-33.45,-70.67,345,19.6,'UN_MEMBER'],
-      ['PER','604','페루','Peru','SOUTH_AMERICA','리마',-12.05,-77.04,285,34.4,'UN_MEMBER'],
-      ['ECU','218','에콰도르','Ecuador','SOUTH_AMERICA','키토',-0.18,-78.47,124,18.2,'UN_MEMBER'],
-      ['VEN','862','베네수엘라','Venezuela','SOUTH_AMERICA','카라카스',10.48,-66.90,105,28.8,'UN_MEMBER'],
-      ['URY','858','우루과이','Uruguay','SOUTH_AMERICA','몬테비데오',-34.90,-56.16,84,3.4,'UN_MEMBER'],
-      ['BOL','068','볼리비아','Bolivia','SOUTH_AMERICA','수크레',-19.02,-65.26,48,12.4,'UN_MEMBER'],
-      ['PRY','600','파라과이','Paraguay','SOUTH_AMERICA','아순시온',-25.26,-57.58,46,6.9,'UN_MEMBER'],
-      ['GUY','328','가이아나','Guyana','SOUTH_AMERICA','조지타운',6.80,-58.16,24,0.82,'UN_MEMBER'],
-      ['SUR','740','수리남','Suriname','SOUTH_AMERICA','파라마리보',5.85,-55.20,4.5,0.62,'UN_MEMBER'],
-
-      // === AFRICA (54 UN + 1 Disputed) ===
+      ['ARE','784','아랍에미리트','United Arab Emirates','ASIA','아부다비',24.45,54.37,540,10.2,'UN_MEMBER'],
+      ['SGP','702','싱가포르','Singapore','ASIA','싱가포르',1.35,103.82,535,6.0,'UN_MEMBER'],
+      ['ISR','376','이스라엘','Israel','ASIA','예루살렘',31.77,35.21,530,9.9,'UN_MEMBER'],
+      ['VNM','704','베트남','Vietnam','ASIA','하노이',21.03,105.85,475,100.3,'UN_MEMBER'],
       ['ZAF','710','남아프리카 공화국','South Africa','AFRICA','프리토리아',-25.75,28.19,405,62.0,'UN_MEMBER'],
       ['EGY','818','이집트','Egypt','AFRICA','카이로',30.04,31.24,390,112.7,'UN_MEMBER'],
-      ['DZA','012','알제리','Algeria','AFRICA','알제',36.75,3.06,270,46.2,'UN_MEMBER'],
       ['NGA','566','나이지리아','Nigeria','AFRICA','아부자',9.08,7.40,260,227.9,'UN_MEMBER'],
-      ['ETH','231','에티오피아','Ethiopia','AFRICA','아디스아바바',9.03,38.74,195,128.7,'UN_MEMBER'],
-      ['MAR','504','모로코','Morocco','AFRICA','라바트',34.02,-6.84,158,37.8,'UN_MEMBER'],
-      ['KEN','404','케냐','Kenya','AFRICA','나이로비',-1.29,36.82,118,55.1,'UN_MEMBER'],
-      ['AGO','024','앙골라','Angola','AFRICA','루안다',-8.84,13.23,115,36.7,'UN_MEMBER'],
-      ['CIV','384','코트디부아르','Ivory Coast','AFRICA','야무수크로',6.83,-5.29,88,28.9,'UN_MEMBER'],
-      ['TZA','834','탄자니아','Tanzania','AFRICA','도도마',-6.16,35.75,85,67.4,'UN_MEMBER'],
-      ['GHA','288','가나','Ghana','AFRICA','아크라',5.60,-0.19,78,34.1,'UN_MEMBER'],
-      ['COD','180','콩고 민주 공화국','DR Congo','AFRICA','킨샤사',-4.32,15.31,74,102.3,'UN_MEMBER'],
-      ['UGA','800','우간다','Uganda','AFRICA','캄팔라',0.35,32.58,56,48.6,'UN_MEMBER'],
-      ['TUN','788','튀니지','Tunisia','AFRICA','튀니스',36.81,10.18,55,12.5,'UN_MEMBER'],
-      ['CMR','120','카메룬','Cameroon','AFRICA','야운데',3.85,11.50,54,28.6,'UN_MEMBER'],
-      ['LBY','434','리비아','Libya','AFRICA','트리폴리',32.89,13.19,50,6.9,'UN_MEMBER'],
-      ['ZWE','716','짐바브웨','Zimbabwe','AFRICA','하라레',-17.83,31.05,36,16.7,'UN_MEMBER'],
-      ['SEN','686','세네갈','Senegal','AFRICA','다카르',14.72,-17.47,36,18.2,'UN_MEMBER'],
-      ['SDN','729','수단','Sudan','AFRICA','하르툼',15.50,32.56,34,48.1,'UN_MEMBER'],
-      ['ZMB','894','잠비아','Zambia','AFRICA','루사카',-15.42,28.28,31,20.6,'UN_MEMBER'],
-      ['GIN','324','기니','Guinea','AFRICA','코나크리',9.64,-13.58,25,14.2,'UN_MEMBER'],
-      ['MLI','466','말리','Mali','AFRICA','바마코',12.64,-8.00,23,23.3,'UN_MEMBER'],
-      ['MOZ','508','모잠비크','Mozambique','AFRICA','마푸투',-25.97,32.58,23,33.9,'UN_MEMBER'],
-      ['BFA','854','부르키나파소','Burkina Faso','AFRICA','와가두구',12.37,-1.52,22,23.3,'UN_MEMBER'],
-      ['BEN','204','베냉','Benin','AFRICA','포르토노보',6.50,2.63,21,13.7,'UN_MEMBER'],
-      ['GAB','266','가봉','Gabon','AFRICA','리브르빌',0.42,9.45,21,2.4,'UN_MEMBER'],
-      ['BWA','072','보츠와나','Botswana','AFRICA','가보로네',-24.63,25.91,20,2.7,'UN_MEMBER'],
-      ['NER','562','니제르','Niger','AFRICA','니아메',13.51,2.13,19,27.2,'UN_MEMBER'],
-      ['TCD','148','차드','Chad','AFRICA','은자메나',12.13,15.05,19,18.3,'UN_MEMBER'],
-      ['MDG','450','마다가스카르','Madagascar','AFRICA','안타나나리보',-18.88,47.51,17,30.3,'UN_MEMBER'],
-      ['MUS','480','모리셔스','Mauritius','AFRICA','포트루이스',-20.16,57.50,16,1.26,'UN_MEMBER'],
-      ['COG','178','콩고 공화국','Republic of the Congo','AFRICA','브라자빌',-4.27,15.24,15,6.1,'UN_MEMBER'],
-      ['RWA','646','르완다','Rwanda','AFRICA','키갈리',-1.94,30.06,15,14.1,'UN_MEMBER'],
-      ['MWI','454','말라위','Malawi','AFRICA','릴롱궤',-13.96,33.77,14,20.9,'UN_MEMBER'],
-      ['NAM','516','나미비아','Namibia','AFRICA','빈트후크',-22.56,17.07,13,2.6,'UN_MEMBER'],
-      ['SOM','706','소말리아','Somalia','AFRICA','모가디슈',2.05,45.32,12,18.1,'UN_MEMBER'],
-      ['GNQ','226','적도 기니','Equatorial Guinea','AFRICA','말라보',3.75,8.78,12,1.7,'UN_MEMBER'],
-      ['MRT','478','모리타니','Mauritania','AFRICA','누악쇼트',18.07,-15.96,11,4.9,'UN_MEMBER'],
-      ['TGO','768','토고','Togo','AFRICA','로메',6.13,1.22,10,9.1,'UN_MEMBER'],
-      ['SSD','728','남수단','South Sudan','AFRICA','주바',4.86,31.57,7.5,11.1,'UN_MEMBER'],
-      ['SLE','694','시에라리온','Sierra Leone','AFRICA','프리타운',8.48,-13.23,6.4,8.8,'UN_MEMBER'],
-      ['SWZ','748','에스와티니','Eswatini','AFRICA','음바바네',-26.31,31.14,5.2,1.2,'UN_MEMBER'],
-      ['LBR','430','라이베리아','Liberia','AFRICA','몬로비아',6.30,-10.80,4.8,5.4,'UN_MEMBER'],
-      ['DJI','262','지부티','Djibouti','AFRICA','지부티',11.59,43.15,4.4,1.1,'UN_MEMBER'],
-      ['BDI','108','부룬디','Burundi','AFRICA','기테가',-3.43,29.93,4.2,13.2,'UN_MEMBER'],
-      ['CAF','140','중앙아프리카 공화국','Central African Republic','AFRICA','방기',4.39,18.56,2.8,5.7,'UN_MEMBER'],
-      ['CPV','132','카보베르데','Cape Verde','AFRICA','프라이아',14.93,-23.51,2.7,0.6,'UN_MEMBER'],
-      ['GMB','270','감비아','Gambia','AFRICA','반줄',13.45,-16.58,2.6,2.8,'UN_MEMBER'],
-      ['ERI','232','에리트레아','Eritrea','AFRICA','아스마라',15.32,38.93,2.5,3.7,'UN_MEMBER'],
-      ['LSO','426','레소토','Lesotho','AFRICA','마세루',-29.31,27.48,2.4,2.3,'UN_MEMBER'],
-      ['SYC','690','세이셸','Seychelles','AFRICA','빅토리아',-4.62,55.45,2.2,0.12,'UN_MEMBER'],
-      ['GNB','624','기니비사우','Guinea-Bissau','AFRICA','비사우',11.86,-15.60,2.1,2.1,'UN_MEMBER'],
-      ['COM','174','코모로','Comoros','AFRICA','모로니',-11.70,43.25,1.5,0.85,'UN_MEMBER'],
-      ['ESH','732','서사하라','Western Sahara','AFRICA','라윤',27.15,-13.20,0.9,0.6,'DISPUTED'],
-      ['STP','678','상투메 프린시페','Sao Tome and Principe','AFRICA','상투메',0.34,6.73,0.7,0.23,'UN_MEMBER'],
-
-      // === OCEANIA (14 UN) ===
-      ['AUS','036','호주','Australia','OCEANIA','캔버라',-35.28,149.13,1820,27.1,'UN_MEMBER'],
-      ['NZL','554','뉴질랜드','New Zealand','OCEANIA','웰링턴',-41.29,174.78,262,5.3,'UN_MEMBER'],
-      ['PNG','598','파푸아뉴기니','Papua New Guinea','OCEANIA','포트모르즈비',-9.44,147.18,32,10.3,'UN_MEMBER'],
-      ['FJI','242','피지','Fiji','OCEANIA','수바',-18.14,178.44,5.8,0.93,'UN_MEMBER'],
-      ['SLB','090','솔로몬 제도','Solomon Islands','OCEANIA','호니아라',-9.43,159.95,1.8,0.74,'UN_MEMBER'],
-      ['VUT','548','바누아투','Vanuatu','OCEANIA','포트빌라',-17.73,168.32,1.2,0.33,'UN_MEMBER'],
-      ['WSM','882','사모아','Samoa','OCEANIA','아피아',-13.83,-171.76,1.0,0.22,'UN_MEMBER'],
-      ['TON','776','통가','Tonga','OCEANIA','누쿠알로파',-21.14,-175.20,0.58,0.11,'UN_MEMBER'],
-      ['FSM','583','미크로네시아 연방','Micronesia','OCEANIA','팔리키르',6.92,158.16,0.48,0.11,'UN_MEMBER'],
-      ['PLW','585','팔라우','Palau','OCEANIA','응게룰무드',7.50,134.62,0.31,0.02,'UN_MEMBER'],
-      ['KIR','296','키리바시','Kiribati','OCEANIA','타라와',1.33,172.98,0.30,0.13,'UN_MEMBER'],
-      ['MHL','584','마셜 제도','Marshall Islands','OCEANIA','마주로',7.09,171.38,0.29,0.04,'UN_MEMBER'],
-      ['NRU','520','나우루','Nauru','OCEANIA','야렌',-0.55,166.92,0.16,0.01,'UN_MEMBER'],
+      ['UKR','804','우크라이나','Ukraine','EUROPE','키이우',50.45,30.52,195,36.7,'UN_MEMBER'],
+      ['PRK','408','북한','North Korea','ASIA','평양',39.04,125.76,30,26.2,'UN_MEMBER'],
       ['TUV','798','투발루','Tuvalu','OCEANIA','푸나푸티',-8.52,179.20,0.07,0.01,'UN_MEMBER'],
     ];
 
     const COUNTRIES = RAW_COUNTRIES.map(([iso3, isoNum, ko, en, continent, capital, lat, lon, gdp, pop, status]) => ({
       iso3, isoNum, ko, en, continent, capital, lat, lon, gdp, pop,
-      gdppc: Math.round((gdp * 1000) / Math.max(0.001, pop)),
-      status,
+      gdppc: Math.round((gdp * 1000) / Math.max(0.001, pop)), status,
     }));
     const COUNTRY_BY_ISO3 = new Map(COUNTRIES.map(c => [c.iso3, c]));
     const COUNTRY_BY_NUM = new Map(COUNTRIES.map(c => [String(c.isoNum).padStart(3, '0'), c]));
-
     const CABLE_ROUTES = [
-      { id: 'CABLE_KOR_SGP', a: 'KOR', b: 'SGP', name: '서울-싱가포르 광케이블' },
-      { id: 'CABLE_KOR_JPN', a: 'KOR', b: 'JPN', name: '대한해협 광케이블' },
-      { id: 'CABLE_JPN_USA', a: 'JPN', b: 'USA', name: '태평양 횡단 광케이블' },
-      { id: 'CABLE_SGP_GBR', a: 'SGP', b: 'GBR', name: '유라시아-수에즈 광케이블' },
-      { id: 'CABLE_GBR_USA', a: 'GBR', b: 'USA', name: '대서양 횡단 광케이블' },
-      { id: 'CABLE_GBR_BEL', a: 'GBR', b: 'BEL', name: '도버 해협 광케이블' },
+      { id: 'CABLE_KOR_SGP', a: 'KOR', b: 'SGP' }, { id: 'CABLE_KOR_JPN', a: 'KOR', b: 'JPN' },
+      { id: 'CABLE_JPN_USA', a: 'JPN', b: 'USA' }, { id: 'CABLE_SGP_GBR', a: 'SGP', b: 'GBR' },
+      { id: 'CABLE_GBR_USA', a: 'GBR', b: 'USA' }, { id: 'CABLE_GBR_BEL', a: 'GBR', b: 'BEL' },
     ];
-
     const SEA_LANES = [
-      { name: '호르무즈-말라카-부산 원유선', type: 'CRUDE_TANKER', pts: [[26.5,56.2],[12.0,68.0],[1.3,103.8],[22.0,119.5],[35.1,129.0]] },
-      { name: '수에즈-지브롤터-런던 컨테이너', type: 'CONTAINER', pts: [[30.0,32.5],[36.0,14.0],[36.0,-5.4],[49.0,-5.0],[51.5,-0.1]] },
-      { name: '파나마-도쿄 LNG 운반선', type: 'LNG', pts: [[9.0,-79.5],[18.0,-125.0],[28.0,-165.0],[35.6,139.7]] },
-      { name: '대서양 가상 호위함 순찰', type: 'SIM_NAVAL', pts: [[38.9,-75.0],[43.0,-45.0],[50.0,-10.0]] },
-      { name: '북극항로(NSR) 쇄빙 화물선', type: 'ARCTIC_NSR', pts: [[69.0,33.0],[74.0,80.0],[72.0,145.0],[66.0,-169.0],[35.6,139.7]] },
+      { type: 'CRUDE_TANKER', pts: [[26.5,56.2],[12.0,68.0],[1.3,103.8],[22.0,119.5],[35.1,129.0]] },
+      { type: 'CONTAINER', pts: [[30.0,32.5],[36.0,14.0],[36.0,-5.4],[49.0,-5.0],[51.5,-0.1]] },
+      { type: 'ARCTIC_NSR', pts: [[69.0,33.0],[74.0,80.0],[72.0,145.0],[66.0,-169.0],[35.6,139.7]] },
     ];
 
-    /* =========================================================================
-       2. 구면 좌표 변환 · Point-in-Polygon (실제 GeoJSON 클릭 판정)
-       ========================================================================= */
     function latLonToVec3(lat, lon, r = 1.0) {
-      const theta = (90 - lat) * (Math.PI / 180);
-      const lambda = (lon + 180) * (Math.PI / 180);
-      return new THREE.Vector3(
-        -r * Math.sin(theta) * Math.cos(lambda),
-        r * Math.cos(theta),
-        r * Math.sin(theta) * Math.sin(lambda)
-      );
+      const t = (90 - lat) * (Math.PI / 180), l = (lon + 180) * (Math.PI / 180);
+      return new THREE.Vector3(-r * Math.sin(t) * Math.cos(l), r * Math.cos(t), r * Math.sin(t) * Math.sin(l));
     }
-
     function vec3ToLatLon(vec) {
       const p = vec.clone().normalize();
       const lat = 90 - Math.acos(THREE.MathUtils.clamp(p.y, -1, 1)) * (180 / Math.PI);
-      let lambda = Math.atan2(p.z, -p.x);
-      if (lambda < 0) lambda += Math.PI * 2;
-      const lon = lambda * (180 / Math.PI) - 180;
-      return { lat, lon };
+      let l = Math.atan2(p.z, -p.x); if (l < 0) l += Math.PI * 2;
+      return { lat, lon: l * (180 / Math.PI) - 180 };
     }
-
     function pointInRing(lon, lat, ring) {
       let inside = false;
       for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const xi = ring[i][0], yi = ring[i][1];
-        const xj = ring[j][0], yj = ring[j][1];
-        const intersect = ((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi);
-        if (intersect) inside = !inside;
+        const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+        if (((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi)) inside = !inside;
       }
       return inside;
     }
-
     function pointInFeature(lon, lat, feat) {
-      const g = feat.geometry;
-      if (!g) return false;
-      if (g.type === 'Polygon') {
-        return pointInRing(lon, lat, g.coordinates[0]);
-      }
-      if (g.type === 'MultiPolygon') {
-        for (const poly of g.coordinates) {
-          if (pointInRing(lon, lat, poly[0])) return true;
-        }
-      }
+      const g = feat.geometry; if (!g) return false;
+      if (g.type === 'Polygon') return pointInRing(lon, lat, g.coordinates[0]);
+      if (g.type === 'MultiPolygon') return g.coordinates.some(poly => pointInRing(lon, lat, poly[0]));
       return false;
     }
 
-    /* =========================================================================
-       3. 전술 Web Audio 합성기
-       ========================================================================= */
-    class TacticalAudio {
-      constructor() { this.enabled = true; this.ctx = null; }
-      _ensure() {
-        if (!this.enabled) return null;
-        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (this.ctx.state === 'suspended') this.ctx.resume();
-        return this.ctx;
-      }
-      play(type = 'click') {
-        const ctx = this._ensure();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination);
-        if (type === 'chime') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now); osc.stop(now + 0.36);
-        } else if (type === 'alert') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.setValueAtTime(240, now + 0.12);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.start(now); osc.stop(now + 0.34);
-        } else {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(680, now);
-          gain.gain.setValueAtTime(0.04, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.start(now); osc.stop(now + 0.07);
-        }
-      }
-    }
-    const sfx = new TacticalAudio();
-
-    /* =========================================================================
-       4. Three.js WebGL 2.0 + Natural Earth 110m 지구본 엔진
-       ========================================================================= */
-    class NaturalEarthGlobeEngine {
+    class GlobeEngine {
       constructor(canvas) {
         this.canvas = canvas;
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
         this.camera.position.set(1.5, 1.15, -2.35);
-
-        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
         this.controls = new OrbitControls(this.camera, canvas);
-        this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.06;
-        this.controls.minDistance = 1.32;
-        this.controls.maxDistance = 5.5;
-        this.controls.autoRotate = true;
-        this.controls.autoRotateSpeed = 0.35;
-
-        this.clock = new THREE.Clock();
-        this.sunAngle = 0.65;
-        this.nightGrowthBoost = 1.0;
-        this.flyTarget = null;
-        this.raycaster = new THREE.Raycaster();
-        this.pointer = new THREE.Vector2();
-        this.pointerDownPos = { x: 0, y: 0 };
-
-        this.geoFeatures = [];
-        this.overlayMode = 'POLITICAL';
-        this.selectedIso3 = 'KOR';
-        this.onCountryPick = null;
-
-        this.groups = {
-          cables: new THREE.Group(),
-          satellites: new THREE.Group(),
-          arcs: new THREE.Group(),
-          vessels: new THREE.Group(),
-          pins: new THREE.Group(),
-          beacons: new THREE.Group(),
-        };
+        this.controls.enableDamping = true; this.controls.autoRotate = true; this.controls.autoRotateSpeed = 0.35;
+        this.controls.minDistance = 1.32; this.controls.maxDistance = 5.5;
+        this.clock = new THREE.Clock(); this.sunAngle = 0.65; this.nightBoost = 1.45;
+        this.geoFeatures = []; this.overlayMode = 'POLITICAL'; this.selectedIso3 = 'KOR';
+        this.groups = { cables: new THREE.Group(), satellites: new THREE.Group(), arcs: new THREE.Group(), vessels: new THREE.Group(), beacons: new THREE.Group() };
         Object.values(this.groups).forEach(g => this.scene.add(g));
+        this.cableMeshes = new Map(); this.satObjects = []; this.vesselObjects = []; this.arcPulses = [];
+        this.raycaster = new THREE.Raycaster(); this.pointer = new THREE.Vector2(); this.downPos = { x: 0, y: 0 };
 
-        this.cableMeshes = new Map();
-        this.satObjects = [];
-        this.vesselObjects = [];
-        this.arcPulses = [];
-        this.pinMeshes = [];
-
-        this._buildStarfieldAndMoon();
-        this._initEarthCanvasesAndMesh();
-        this._buildAtmosphereAndClouds();
-        this._buildCountryPins();
-        this._buildSubmarineCables();
-        this._buildLeoSatellites();
-        this._buildDataArcs();
-        this._buildVessels();
-
-        window.addEventListener('resize', () => this._onResize());
-        canvas.addEventListener('pointerdown', (e) => { this.pointerDownPos = { x: e.clientX, y: e.clientY }; });
-        canvas.addEventListener('pointerup', (e) => this._onPointerUp(e));
+        this._initEarth();
+        this._buildCablesAndSats();
+        window.addEventListener('resize', () => { this.camera.aspect = window.innerWidth / window.innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(window.innerWidth, window.innerHeight); });
+        canvas.addEventListener('pointerdown', e => { this.downPos = { x: e.clientX, y: e.clientY }; });
+        canvas.addEventListener('pointerup', e => this._onClick(e));
         this._animate();
       }
-
-      _initEarthCanvasesAndMesh() {
+      _initEarth() {
         const W = 2048, H = 1024;
-        this.dayCanvas = document.createElement('canvas'); this.dayCanvas.width = W; this.dayCanvas.height = H;
-        this.bumpCanvas = document.createElement('canvas'); this.bumpCanvas.width = W; this.bumpCanvas.height = H;
-        this.nightCanvas = document.createElement('canvas'); this.nightCanvas.width = W; this.nightCanvas.height = H;
-        this.overlayCanvas = document.createElement('canvas'); this.overlayCanvas.width = W; this.overlayCanvas.height = H;
+        this.dayC = document.createElement('canvas'); this.dayC.width = W; this.dayC.height = H;
+        this.bumpC = document.createElement('canvas'); this.bumpC.width = W; this.bumpC.height = H;
+        this.nightC = document.createElement('canvas'); this.nightC.width = W; this.nightC.height = H;
+        this.ovC = document.createElement('canvas'); this.ovC.width = W; this.ovC.height = H;
+        this.dayTex = new THREE.CanvasTexture(this.dayC); this.bumpTex = new THREE.CanvasTexture(this.bumpC);
+        this.nightTex = new THREE.CanvasTexture(this.nightC); this.ovTex = new THREE.CanvasTexture(this.ovC);
 
-        this.dayTex = new THREE.CanvasTexture(this.dayCanvas);
-        this.bumpTex = new THREE.CanvasTexture(this.bumpCanvas);
-        this.nightTex = new THREE.CanvasTexture(this.nightCanvas);
-        this.overlayTex = new THREE.CanvasTexture(this.overlayCanvas);
-        [this.dayTex, this.bumpTex, this.nightTex, this.overlayTex].forEach(t => { t.anisotropy = 4; });
-
-        this._drawNightLights();
-        this._drawBaseSurface([]); // 로드 전 심해/기본 캔버스
-        this._drawOverlayLayer();
-
-        const earthGeo = new THREE.SphereGeometry(1.0, 112, 72);
-        this.earthUniforms = {
-          uDayTex: { value: this.dayTex },
-          uNightTex: { value: this.nightTex },
-          uBumpTex: { value: this.bumpTex },
-          uSunDir: { value: new THREE.Vector3(1.0, 0.25, 0.6).normalize() },
-          uBumpScale: { value: 0.016 },
-          uNightBoost: { value: 1.45 },
-        };
-
-        const earthMat = new THREE.ShaderMaterial({
-          uniforms: this.earthUniforms,
-          vertexShader: `
-            uniform sampler2D uBumpTex;
-            uniform float uBumpScale;
-            varying vec2 vUv;
-            varying vec3 vWorldNormal;
-            varying vec3 vWorldPos;
-            void main() {
-              vUv = uv;
-              float elev = texture2D(uBumpTex, uv).r;
-              vec3 displaced = position + normal * (elev * uBumpScale);
-              vec4 wp = modelMatrix * vec4(displaced, 1.0);
-              vWorldPos = wp.xyz;
-              vWorldNormal = normalize(mat3(modelMatrix) * normal);
-              gl_Position = projectionMatrix * viewMatrix * wp;
-            }
-          `,
-          fragmentShader: `
-            uniform sampler2D uDayTex;
-            uniform sampler2D uNightTex;
-            uniform vec3 uSunDir;
-            uniform float uNightBoost;
-            varying vec2 vUv;
-            varying vec3 vWorldNormal;
-            varying vec3 vWorldPos;
-            void main() {
-              vec3 N = normalize(vWorldNormal);
-              vec3 L = normalize(uSunDir);
-              vec3 V = normalize(cameraPosition - vWorldPos);
-              float ndl = dot(N, L);
-              float dayFactor = smoothstep(-0.16, 0.22, ndl);
-              float twilight = exp(-pow(ndl * 6.0, 2.0)) * 0.20;
-
-              vec3 dayCol = texture2D(uDayTex, vUv).rgb * (0.30 + 0.92 * max(ndl, 0.0));
-              vec3 nightCol = texture2D(uNightTex, vUv).rgb * uNightBoost;
-              vec3 H = normalize(L + V);
-              float spec = pow(max(dot(N, H), 0.0), 40.0) * 0.26 * dayFactor;
-
-              vec3 color = mix(nightCol + vec3(0.01, 0.02, 0.05), dayCol + vec3(0.07, 0.16, 0.25) * spec, dayFactor);
-              color += vec3(0.95, 0.42, 0.14) * twilight;
-              float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-              color += vec3(0.0, 0.65, 1.0) * fresnel * 0.30;
-              gl_FragColor = vec4(color, 1.0);
-            }
-          `,
-        });
-
-        this.earthMesh = new THREE.Mesh(earthGeo, earthMat);
-        this.scene.add(this.earthMesh);
-
-        // 반투명 195개국 국경선·테마 오버레이 구체
-        const overlayGeo = new THREE.SphereGeometry(1.006, 80, 56);
-        this.overlayMat = new THREE.MeshBasicMaterial({
-          map: this.overlayTex,
-          transparent: true,
-          opacity: 0.35,
-          depthWrite: false,
-        });
-        this.overlayMesh = new THREE.Mesh(overlayGeo, this.overlayMat);
-        this.scene.add(this.overlayMesh);
-      }
-
-      /* Natural Earth 1:110m TopoJSON 로드 및 텍스처 즉시 업그레이드 */
-      async loadNaturalEarthAtlas() {
-        const urls = [
-          'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
-          'https://unpkg.com/world-atlas@2/countries-110m.json',
-        ];
-        for (const url of urls) {
-          try {
-            const res = await fetch(url, { signal: AbortSignal.timeout(7000) });
-            if (!res.ok) continue;
-            const world = await res.json();
-            const geo = topojson.feature(world, world.objects.countries);
-            this.geoFeatures = geo.features;
-            this._drawBaseSurface(this.geoFeatures);
-            this._drawOverlayLayer();
-            return { ok: true, polygonCount: this.geoFeatures.length, source: 'Natural Earth 1:110m (world-atlas@2)' };
-          } catch (e) {
-            console.warn('Atlas fetch retry:', url, e);
-          }
-        }
-        return { ok: false, polygonCount: 0, source: 'Offline Pin Fallback' };
-      }
-
-      _traceGeoRing(ctx, ring, W, H) {
-        let prevLon = null;
-        for (let i = 0; i < ring.length; i++) {
-          const lon = ring[i][0], lat = ring[i][1];
-          const x = ((lon + 180) / 360) * W;
-          const y = ((90 - lat) / 180) * H;
-          if (i === 0 || (prevLon !== null && Math.abs(lon - prevLon) > 180)) {
-            ctx.moveTo(x, y);
-          } else {
-            ctx.lineTo(x, y);
-          }
-          prevLon = lon;
-        }
-      }
-
-      _traceFeaturePath(ctx, feat, W, H) {
-        const g = feat.geometry;
-        if (!g) return;
-        ctx.beginPath();
-        if (g.type === 'Polygon') {
-          g.coordinates.forEach(ring => this._traceGeoRing(ctx, ring, W, H));
-        } else if (g.type === 'MultiPolygon') {
-          g.coordinates.forEach(poly => poly.forEach(ring => this._traceGeoRing(ctx, ring, W, H)));
-        }
-      }
-
-      _drawNightLights() {
-        const W = this.nightCanvas.width, H = this.nightCanvas.height;
-        const ctx = this.nightCanvas.getContext('2d');
-        ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+        const nCtx = this.nightC.getContext('2d'); nCtx.fillStyle = '#000'; nCtx.fillRect(0, 0, W, H);
         COUNTRIES.forEach(c => {
-          const x = ((c.lon + 180) / 360) * W;
-          const y = ((90 - c.lat) / 180) * H;
-          const rad = Math.min(34, 4 + Math.log10(c.gdp + 1) * 6.5);
-          const g = ctx.createRadialGradient(x, y, 0.5, x, y, rad);
-          g.addColorStop(0, 'rgba(255, 228, 138, 0.95)');
-          g.addColorStop(0.4, 'rgba(255, 168, 48, 0.55)');
-          g.addColorStop(1, 'rgba(255, 110, 20, 0.0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+          const x = ((c.lon + 180) / 360) * W, y = ((90 - c.lat) / 180) * H, r = Math.min(30, 5 + Math.log10(c.gdp + 1) * 6);
+          const g = nCtx.createRadialGradient(x, y, 0.5, x, y, r);
+          g.addColorStop(0, 'rgba(255,228,138,0.95)'); g.addColorStop(1, 'transparent');
+          nCtx.fillStyle = g; nCtx.beginPath(); nCtx.arc(x, y, r, 0, Math.PI * 2); nCtx.fill();
         });
         this.nightTex.needsUpdate = true;
+        this._drawSurface([]);
+
+        this.uniforms = {
+          uDayTex: { value: this.dayTex }, uNightTex: { value: this.nightTex }, uBumpTex: { value: this.bumpTex },
+          uSunDir: { value: new THREE.Vector3(1, 0.2, 0.6).normalize() }, uBumpScale: { value: 0.016 }, uNightBoost: { value: 1.45 },
+        };
+        this.earthMesh = new THREE.Mesh(new THREE.SphereGeometry(1.0, 96, 64), new THREE.ShaderMaterial({
+          uniforms: this.uniforms,
+          vertexShader: `uniform sampler2D uBumpTex; uniform float uBumpScale; varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+            void main(){ vUv=uv; float e=texture2D(uBumpTex,uv).r; vec4 wp=modelMatrix*vec4(position+normal*e*uBumpScale,1.0); vP=wp.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
+          fragmentShader: `uniform sampler2D uDayTex,uNightTex; uniform vec3 uSunDir; uniform float uNightBoost; varying vec2 vUv; varying vec3 vN,vP;
+            void main(){ vec3 N=normalize(vN),L=normalize(uSunDir),V=normalize(cameraPosition-vP); float ndl=dot(N,L); float d=smoothstep(-0.16,0.22,ndl);
+            vec3 col=mix(texture2D(uNightTex,vUv).rgb*uNightBoost+vec3(0.01,0.02,0.05), texture2D(uDayTex,vUv).rgb*(0.3+0.9*max(ndl,0.0)), d);
+            col+=vec3(0.0,0.65,1.0)*pow(1.0-max(dot(N,V),0.0),3.2)*0.3; gl_FragColor=vec4(col,1.0); }`,
+        }));
+        this.scene.add(this.earthMesh);
+        this.ovMat = new THREE.MeshBasicMaterial({ map: this.ovTex, transparent: true, opacity: 0.35, depthWrite: false });
+        this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.006, 72, 48), this.ovMat));
       }
-
-      _drawBaseSurface(features) {
-        const W = this.dayCanvas.width, H = this.dayCanvas.height;
-        const dCtx = this.dayCanvas.getContext('2d');
-        const bCtx = this.bumpCanvas.getContext('2d');
-
-        // 해저 지형 그라데이션
-        const ocean = dCtx.createLinearGradient(0, 0, 0, H);
-        ocean.addColorStop(0.0, '#0f243e');
-        ocean.addColorStop(0.5, '#061a32');
-        ocean.addColorStop(1.0, '#10253f');
-        dCtx.fillStyle = ocean; dCtx.fillRect(0, 0, W, H);
-        bCtx.fillStyle = '#060606'; bCtx.fillRect(0, 0, W, H);
-
-        // 실제 Natural Earth 110m 육지 폴리곤 렌더링
-        features.forEach(feat => {
-          const numId = String(feat.id).padStart(3, '0');
-          const c = COUNTRY_BY_NUM.get(numId);
-          // 위도·대륙별 자연 바이옴 톤
-          let landCol = '#1c3e35';
-          if (numId === '010' || numId === '304') landCol = '#c8d8e6'; // 남극·그린란드 빙하
-          else if (c && c.continent === 'AFRICA' && c.lat > 12) landCol = '#5c4e36'; // 사하라권
-          else if (c && c.continent === 'OCEANIA' && c.iso3 === 'AUS') landCol = '#5a4532';
-
-          this._traceFeaturePath(dCtx, feat, W, H);
-          dCtx.fillStyle = landCol; dCtx.fill();
-          dCtx.strokeStyle = 'rgba(0, 220, 255, 0.16)'; dCtx.lineWidth = 0.8; dCtx.stroke();
-
-          this._traceFeaturePath(bCtx, feat, W, H);
-          bCtx.fillStyle = '#4e4e4e'; bCtx.fill();
+      _trace(ctx, feat, W, H) {
+        const g = feat.geometry; if (!g) return;
+        ctx.beginPath();
+        const drawRing = ring => {
+          let prev = null;
+          ring.forEach(([lon, lat], i) => {
+            const x = ((lon + 180) / 360) * W, y = ((90 - lat) / 180) * H;
+            if (i === 0 || (prev !== null && Math.abs(lon - prev) > 180)) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            prev = lon;
+          });
+        };
+        if (g.type === 'Polygon') g.coordinates.forEach(drawRing);
+        else if (g.type === 'MultiPolygon') g.coordinates.forEach(p => p.forEach(drawRing));
+      }
+      _drawSurface(features) {
+        const W = this.dayC.width, H = this.dayC.height;
+        const d = this.dayC.getContext('2d'), b = this.bumpC.getContext('2d');
+        d.fillStyle = '#071b33'; d.fillRect(0, 0, W, H);
+        b.fillStyle = '#060606'; b.fillRect(0, 0, W, H);
+        features.forEach(f => {
+          this._trace(d, f, W, H); d.fillStyle = '#1c3e35'; d.fill();
+          this._trace(b, f, W, H); b.fillStyle = '#525252'; b.fill();
         });
-
-        // 주요 산맥·사막 고도 강조 (히말라야·안데스·로키·알프스)
-        const reliefs = [
-          { lat: 30, lon: 86, r: 95, col: 'rgba(140,130,115,0.52)', elev: '#f0f0f0' },
-          { lat: -20, lon: -68, r: 65, col: 'rgba(120,104,84,0.48)', elev: '#dcdcdc' },
-          { lat: 44, lon: -110, r: 72, col: 'rgba(110,102,86,0.42)', elev: '#c8c8c8' },
-          { lat: 46, lon: 10, r: 32, col: 'rgba(160,165,170,0.45)', elev: '#d4d4d4' },
-        ];
-        reliefs.forEach(f => {
-          const cx = ((f.lon + 180) / 360) * W, cy = ((90 - f.lat) / 180) * H;
-          const dg = dCtx.createRadialGradient(cx, cy, 2, cx, cy, f.r);
-          dg.addColorStop(0, f.col); dg.addColorStop(1, 'transparent');
-          dCtx.fillStyle = dg; dCtx.beginPath(); dCtx.arc(cx, cy, f.r, 0, Math.PI * 2); dCtx.fill();
-
-          const bg = bCtx.createRadialGradient(cx, cy, 2, cx, cy, f.r);
-          bg.addColorStop(0, f.elev); bg.addColorStop(1, 'transparent');
-          bCtx.fillStyle = bg; bCtx.beginPath(); bCtx.arc(cx, cy, f.r, 0, Math.PI * 2); bCtx.fill();
-        });
-
-        this.dayTex.needsUpdate = true;
-        this.bumpTex.needsUpdate = true;
+        this.dayTex.needsUpdate = true; this.bumpTex.needsUpdate = true;
       }
-
-      _colorForCountry(c, numId) {
-        if (this.overlayMode === 'ECONOMIC') {
-          if (!c) return '#324152';
-          if (c.gdp >= 4000) return '#00f0ff';
-          if (c.gdp >= 1000) return '#00e676';
-          if (c.gdp >= 250) return '#ffb800';
-          return '#45607d';
-        }
-        if (this.overlayMode === 'HEGEMONY') {
-          if (!c) return '#2c394b';
-          if (['USA', 'CHN'].includes(c.iso3)) return '#ff2a5f';
-          if (['KOR', 'JPN', 'DEU', 'GBR', 'FRA', 'IND', 'RUS', 'SAU'].includes(c.iso3)) return '#00f0ff';
-          return '#3b5270';
-        }
-        if (this.overlayMode === 'INTEL') {
-          if (!c) return '#2c394b';
-          if (['RUS', 'CHN', 'PRK', 'IRN'].includes(c.iso3)) return '#ff2a5f';
-          if (['KOR', 'USA', 'GBR', 'JPN', 'BEL', 'TWN', 'UKR'].includes(c.iso3)) return '#ffb800';
-          return '#1c4463';
-        }
-        // POLITICAL: 대륙·국가별 구분 팔레트
-        const hash = parseInt(numId, 10) || 17;
-        const pal = ['#00b4d8', '#2a9d8f', '#3a86ff', '#e9c46a', '#f4a261', '#8ecae6', '#52b788', '#7209b7', '#4cc9f0'];
-        return pal[hash % pal.length];
-      }
-
-      _drawOverlayLayer() {
-        const W = this.overlayCanvas.width, H = this.overlayCanvas.height;
-        const ctx = this.overlayCanvas.getContext('2d');
+      _drawOverlay() {
+        const W = this.ovC.width, H = this.ovC.height, ctx = this.ovC.getContext('2d');
         ctx.clearRect(0, 0, W, H);
-        if (this.overlayMode === 'NONE') { this.overlayTex.needsUpdate = true; return; }
-
-        const selectedObj = COUNTRY_BY_ISO3.get(this.selectedIso3);
-        const selNum = selectedObj ? String(selectedObj.isoNum).padStart(3, '0') : null;
-        let selectedFeature = null;
-
-        this.geoFeatures.forEach(feat => {
-          const numId = String(feat.id).padStart(3, '0');
-          if (numId === selNum) selectedFeature = feat;
-          const c = COUNTRY_BY_NUM.get(numId);
-          this._traceFeaturePath(ctx, feat, W, H);
-          ctx.fillStyle = this._colorForCountry(c, numId);
+        if (this.overlayMode === 'NONE') { this.ovTex.needsUpdate = true; return; }
+        const selObj = COUNTRY_BY_ISO3.get(this.selectedIso3);
+        const selNum = selObj ? String(selObj.isoNum).padStart(3, '0') : null;
+        const pal = ['#00b4d8','#2a9d8f','#3a86ff','#e9c46a','#f4a261','#8ecae6','#52b788'];
+        this.geoFeatures.forEach(f => {
+          const id = String(f.id).padStart(3, '0');
+          this._trace(ctx, f, W, H);
+          ctx.fillStyle = id === selNum ? 'rgba(0,240,255,0.6)' : pal[(parseInt(id, 10) || 1) % pal.length];
           ctx.fill();
-          ctx.strokeStyle = 'rgba(220, 245, 255, 0.72)';
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = id === selNum ? '#ffffff' : 'rgba(220,245,255,0.7)';
+          ctx.lineWidth = id === selNum ? 3.0 : 1.0;
           ctx.stroke();
         });
-
-        // 선택 국가 강조 국경선 (네온 시안 하이라이트)
-        if (selectedFeature) {
-          this._traceFeaturePath(ctx, selectedFeature, W, H);
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.55)';
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3.2;
-          ctx.stroke();
-        } else if (selectedObj) {
-          // 110m 폴리곤에 없는 극소국가(싱가포르·투발루·바티칸 등) 강조 링
-          const x = ((selectedObj.lon + 180) / 360) * W;
-          const y = ((90 - selectedObj.lat) / 180) * H;
-          ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2);
-          ctx.strokeStyle = '#00f0ff'; ctx.lineWidth = 3; ctx.stroke();
-        }
-
-        // 전술 위경도 그리드
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.15)'; ctx.lineWidth = 0.7;
-        for (let lon = -180; lon <= 180; lon += 30) {
-          const x = ((lon + 180) / 360) * W;
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-        }
-        for (let lat = -60; lat <= 60; lat += 30) {
-          const y = ((90 - lat) / 180) * H;
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-        }
-        this.overlayTex.needsUpdate = true;
+        this.ovTex.needsUpdate = true;
       }
-
-      _buildAtmosphereAndClouds() {
-        const atmoMat = new THREE.ShaderMaterial({
-          side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-          vertexShader: `
-            varying vec3 vNormal; varying vec3 vPos;
-            void main() {
-              vNormal = normalize(normalMatrix * normal);
-              vec4 mv = modelViewMatrix * vec4(position, 1.0);
-              vPos = -mv.xyz;
-              gl_Position = projectionMatrix * mv;
-            }
-          `,
-          fragmentShader: `
-            varying vec3 vNormal; varying vec3 vPos;
-            void main() {
-              float i = pow(0.62 - dot(vNormal, normalize(vPos)), 3.2);
-              gl_FragColor = vec4(0.08, 0.62, 1.0, clamp(i, 0.0, 0.65));
-            }
-          `,
+      async loadAtlas() {
+        try {
+          const r = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json', { signal: AbortSignal.timeout(7000) });
+          if (!r.ok) return { ok: false, count: 0 };
+          const w = await r.json();
+          this.geoFeatures = topojson.feature(w, w.objects.countries).features;
+          this._drawSurface(this.geoFeatures);
+          this._drawOverlay();
+          return { ok: true, count: this.geoFeatures.length };
+        } catch { return { ok: false, count: 0 }; }
+      }
+      _buildCablesAndSats() {
+        CABLE_ROUTES.forEach(r => {
+          const ca = COUNTRY_BY_ISO3.get(r.a), cb = COUNTRY_BY_ISO3.get(r.b);
+          const va = latLonToVec3(ca.lat, ca.lon, 1.009), vb = latLonToVec3(cb.lat, cb.lon, 1.009);
+          const pts = []; for (let i = 0; i <= 28; i++) pts.push(new THREE.Vector3().lerpVectors(va, vb, i / 28).normalize().multiplyScalar(1.01));
+          const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.0025, 6, false), new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.72 }));
+          m.userData = { sabotaged: false }; this.groups.cables.add(m); this.cableMeshes.set(r.id, m);
         });
-        this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.085, 64, 48), atmoMat));
-
-        const c = document.createElement('canvas'); c.width = 512; c.height = 256;
-        const ctx = c.getContext('2d');
-        for (let i = 0; i < 150; i++) {
-          const x = Math.random() * 512, y = Math.random() * 256, r = 8 + Math.random() * 26;
-          const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-          g.addColorStop(0, 'rgba(220, 240, 255, 0.14)'); g.addColorStop(1, 'transparent');
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        }
-        this.cloudMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(1.016, 48, 32),
-          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.4, depthWrite: false })
-        );
-        this.scene.add(this.cloudMesh);
-      }
-
-      _buildStarfieldAndMoon() {
-        const count = 2000;
-        const pos = new Float32Array(count * 3);
-        for (let i = 0; i < count; i++) {
-          const r = 18 + Math.random() * 24, u = Math.random(), v = Math.random();
-          const theta = 2 * Math.PI * u, phi = Math.acos(2 * v - 1);
-          pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-          pos[i * 3 + 1] = r * Math.cos(phi);
-          pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        this.scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xbfd8ff, size: 0.08, transparent: true, opacity: 0.72 })));
-
-        const moon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 16), new THREE.MeshStandardMaterial({ color: 0xb0bac8, roughness: 0.9 }));
-        moon.position.set(-4.2, 1.8, -5.5);
-        this.scene.add(moon);
-        const light = new THREE.DirectionalLight(0xffffff, 1.4); light.position.set(5, 2, 3);
-        this.scene.add(light, new THREE.AmbientLight(0x334466, 0.7));
-      }
-
-      /* 주요 거점 + 극소국가/자치지역 클릭 가능 핀 */
-      _buildCountryPins() {
-        const majorSet = new Set(['KOR','USA','CHN','RUS','JPN','GBR','SGP','BEL','TWN','XKX','HKG','MAC','VAT','MCO','SMR','MDV','TUV','NRU']);
-        COUNTRIES.filter(c => majorSet.has(c.iso3) || c.status !== 'UN_MEMBER').forEach(c => {
-          const color = c.status === 'DISPUTED' ? 0xffb800 : (c.status === 'AUTONOMOUS' ? 0x00e676 : 0x00f0ff);
-          const mesh = new THREE.Mesh(
-            new THREE.SphereGeometry(majorSet.has(c.iso3) ? 0.013 : 0.009, 12, 12),
-            new THREE.MeshBasicMaterial({ color })
-          );
-          mesh.position.copy(latLonToVec3(c.lat, c.lon, 1.012));
-          mesh.userData = c;
-          this.groups.pins.add(mesh);
-          this.pinMeshes.push(mesh);
+        [0.85, 1.15, 0.6, 1.35].forEach((incl, i) => {
+          const g = new THREE.Group(); g.rotation.set(incl, i * 1.4, 0);
+          const sat = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 0.045), new THREE.MeshBasicMaterial({ color: 0x00f0ff }));
+          g.add(sat); this.groups.satellites.add(g); this.satObjects.push({ sat, r: 1.22 + i * 0.03, a: i * 1.5, s: 0.25 + i * 0.04 });
+        });
+        SEA_LANES.forEach(l => {
+          const curve = new THREE.CatmullRomCurve3(l.pts.map(([la, lo]) => latLonToVec3(la, lo, 1.012)));
+          const ship = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.024, 5), new THREE.MeshBasicMaterial({ color: 0x00e676 }));
+          this.groups.vessels.add(ship); this.vesselObjects.push({ curve, ship, t: Math.random(), s: 0.04 });
         });
       }
-
-      _buildSubmarineCables() {
-        CABLE_ROUTES.forEach(route => {
-          const ha = COUNTRY_BY_ISO3.get(route.a), hb = COUNTRY_BY_ISO3.get(route.b);
-          const va = latLonToVec3(ha.lat, ha.lon, 1.009), vb = latLonToVec3(hb.lat, hb.lon, 1.009);
-          const pts = [];
-          for (let i = 0; i <= 32; i++) pts.push(new THREE.Vector3().lerpVectors(va, vb, i / 32).normalize().multiplyScalar(1.010));
-          const mesh = new THREE.Mesh(
-            new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 36, 0.0026, 6, false),
-            new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.72 })
-          );
-          mesh.userData = { ...route, sabotaged: false };
-          this.groups.cables.add(mesh);
-          this.cableMeshes.set(route.id, mesh);
-        });
-      }
-
-      _buildLeoSatellites() {
-        [
-          { incl: 0.85, asc: 0.3, speed: 0.32, r: 1.24 },
-          { incl: 1.12, asc: 1.8, speed: 0.27, r: 1.28 },
-          { incl: 0.62, asc: 3.4, speed: 0.36, r: 1.21 },
-          { incl: 1.38, asc: 4.9, speed: 0.24, r: 1.31 },
-        ].forEach((o, idx) => {
-          const g = new THREE.Group(); g.rotation.set(o.incl, o.asc, 0);
-          const pts = [];
-          for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * o.r, 0, Math.sin(a) * o.r)); }
-          g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.2 })));
-          const sat = new THREE.Group();
-          sat.add(new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.011, 0.017), new THREE.MeshBasicMaterial({ color: 0xffffff })));
-          sat.add(new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.002, 0.013), new THREE.MeshBasicMaterial({ color: 0x00f0ff })));
-          g.add(sat);
-          this.groups.satellites.add(g);
-          this.satObjects.push({ ...o, sat, angle: idx * 1.5 });
-        });
-      }
-
-      _buildDataArcs() {
-        [
-          { from: 'KOR', to: 'USA', color: 0x00f0ff, dashed: false },
-          { from: 'CHN', to: 'SGP', color: 0x8a99ad, dashed: true },
-          { from: 'RUS', to: 'BEL', color: 0xff2a5f, dashed: false },
-          { from: 'KOR', to: 'GBR', color: 0x00f0ff, dashed: false },
-        ].forEach(l => {
-          const ca = COUNTRY_BY_ISO3.get(l.from), cb = COUNTRY_BY_ISO3.get(l.to);
-          const a = latLonToVec3(ca.lat, ca.lon, 1.014), b = latLonToVec3(cb.lat, cb.lon, 1.014);
-          const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(1.26);
-          const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-          const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
-          const line = l.dashed
-            ? new THREE.Line(geo, new THREE.LineDashedMaterial({ color: l.color, dashSize: 0.04, gapSize: 0.025, transparent: true, opacity: 0.7 }))
-            : new THREE.Line(geo, new THREE.LineBasicMaterial({ color: l.color, transparent: true, opacity: 0.65 }));
-          if (l.dashed) line.computeLineDistances();
-          this.groups.arcs.add(line);
-          const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 10), new THREE.MeshBasicMaterial({ color: l.color }));
-          this.groups.arcs.add(pulse);
-          this.arcPulses.push({ curve, pulse, t: Math.random(), speed: 0.22 + Math.random() * 0.14 });
-        });
-      }
-
-      _buildVessels() {
-        SEA_LANES.forEach(lane => {
-          const curve = new THREE.CatmullRomCurve3(lane.pts.map(([lat, lon]) => latLonToVec3(lat, lon, 1.012)));
-          const color = lane.type === 'SIM_NAVAL' ? 0xffb800 : (lane.type === 'ARCTIC_NSR' ? 0x66f7ff : 0x00e676);
-          const ship = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.024, 5), new THREE.MeshBasicMaterial({ color }));
-          this.groups.vessels.add(ship);
-          this.vesselObjects.push({ lane, curve, ship, t: Math.random(), speed: 0.035 + Math.random() * 0.025 });
-        });
-      }
-
-      addProjectBeacon(lat, lon, color = 0x00f0ff, height = 0.15) {
-        const base = latLonToVec3(lat, lon, 1.012), top = latLonToVec3(lat, lon, 1.012 + height);
-        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([base, top]), new THREE.LineBasicMaterial({ color }));
-        const tip = new THREE.Mesh(new THREE.OctahedronGeometry(0.016), new THREE.MeshBasicMaterial({ color }));
-        tip.position.copy(top);
-        this.groups.beacons.add(line, tip);
-      }
-
-      selectCountry(iso3, fly = true) {
-        this.selectedIso3 = iso3;
-        this._drawOverlayLayer();
+      selectCountry(iso3) {
+        this.selectedIso3 = iso3; this._drawOverlay();
         const c = COUNTRY_BY_ISO3.get(iso3);
-        if (c && fly) this.flyToLatLon(c.lat, c.lon, 2.35);
+        if (c) { this.controls.autoRotate = false; this.flyTarget = latLonToVec3(c.lat, c.lon, 2.35); }
       }
-
-      setOverlayMode(mode) {
-        this.overlayMode = mode;
-        this._drawOverlayLayer();
-        if (mode === 'NONE') this.overlayMat.opacity = 0;
-      }
-      setOverlayOpacity(pct) { this.overlayMat.opacity = pct / 100; }
-      setTerrainBump(scale) { this.earthUniforms.uBumpScale.value = scale * 0.001; }
-      boostNightLights(amt = 0.18) {
-        this.nightGrowthBoost = Math.min(3.5, this.nightGrowthBoost + amt);
-        this.earthUniforms.uNightBoost.value = 1.45 * this.nightGrowthBoost;
-      }
-      toggleLayer(key, visible) {
-        if (key === 'rotate') { this.controls.autoRotate = visible; return; }
-        if (this.groups[key]) this.groups[key].visible = visible;
-      }
-      sabotageCable(id = 'CABLE_KOR_SGP', active = true) {
-        const m = this.cableMeshes.get(id);
-        if (!m) return;
-        m.userData.sabotaged = active;
-        m.material.color.setHex(active ? 0xff2a5f : 0x00e5ff);
-      }
-      flyToLatLon(lat, lon, dist = 2.35) {
-        this.controls.autoRotate = false;
-        this.flyTarget = latLonToVec3(lat, lon, dist);
-      }
-
-      _onPointerUp(e) {
-        // 드래그 회전과 단순 클릭 구분 (5px 미만 이동만 클릭 인정)
-        if (Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y) > 5) return;
+      _onClick(e) {
+        if (Math.hypot(e.clientX - this.downPos.x, e.clientY - this.downPos.y) > 5) return;
         const rect = this.canvas.getBoundingClientRect();
-        this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
         this.raycaster.setFromCamera(this.pointer, this.camera);
-
-        // 1) 극소국가·거점 핀 우선 판정
-        const pinHits = this.raycaster.intersectObjects(this.pinMeshes);
-        if (pinHits.length > 0 && this.onCountryPick) {
-          this.onCountryPick(pinHits[0].object.userData);
-          return;
-        }
-        // 2) 지구본 표면 Point-in-Polygon 실제 110m 국경선 판정
-        const earthHits = this.raycaster.intersectObject(this.earthMesh);
-        if (earthHits.length > 0 && this.geoFeatures.length > 0 && this.onCountryPick) {
-          const { lat, lon } = vec3ToLatLon(earthHits[0].point);
-          for (const feat of this.geoFeatures) {
-            if (pointInFeature(lon, lat, feat)) {
-              const numId = String(feat.id).padStart(3, '0');
-              const c = COUNTRY_BY_NUM.get(numId);
+        const hits = this.raycaster.intersectObject(this.earthMesh);
+        if (hits.length && this.geoFeatures.length && this.onCountryPick) {
+          const { lat, lon } = vec3ToLatLon(hits[0].point);
+          for (const f of this.geoFeatures) {
+            if (pointInFeature(lon, lat, f)) {
+              const c = COUNTRY_BY_NUM.get(String(f.id).padStart(3, '0'));
               if (c) { this.onCountryPick(c); return; }
             }
           }
         }
       }
-
-      _onResize() {
-        this.camera.aspect = window.innerWidth / window.innerHeight;
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-
       _animate() {
         requestAnimationFrame(() => this._animate());
-        const dt = this.clock.getDelta(), elapsed = this.clock.elapsedTime;
+        const dt = this.clock.getDelta(), el = this.clock.elapsedTime;
         this.sunAngle += dt * 0.035;
-        this.earthUniforms.uSunDir.value.set(Math.cos(this.sunAngle), 0.22, Math.sin(this.sunAngle)).normalize();
-        this.cloudMesh.rotation.y += dt * 0.011;
-
-        if (this.flyTarget) {
-          this.camera.position.lerp(this.flyTarget, 0.065);
-          if (this.camera.position.distanceTo(this.flyTarget) < 0.03) this.flyTarget = null;
-        }
-        this.satObjects.forEach(s => { s.angle += dt * s.speed; s.sat.position.set(Math.cos(s.angle) * s.r, 0, Math.sin(s.angle) * s.r); });
-        this.arcPulses.forEach(ap => { ap.t = (ap.t + dt * ap.speed) % 1; ap.pulse.position.copy(ap.curve.getPoint(ap.t)); });
-        this.vesselObjects.forEach(v => {
-          v.t = (v.t + dt * v.speed) % 1;
-          v.ship.position.copy(v.curve.getPoint(v.t));
-          v.ship.lookAt(v.curve.getPoint((v.t + 0.01) % 1));
-        });
-        this.cableMeshes.forEach(m => { if (m.userData.sabotaged) m.material.opacity = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 6)); });
-        this.controls.update();
-        this.renderer.render(this.scene, this.camera);
+        this.uniforms.uSunDir.value.set(Math.cos(this.sunAngle), 0.22, Math.sin(this.sunAngle)).normalize();
+        if (this.flyTarget) { this.camera.position.lerp(this.flyTarget, 0.065); if (this.camera.position.distanceTo(this.flyTarget) < 0.03) this.flyTarget = null; }
+        this.satObjects.forEach(s => { s.a += dt * s.s; s.sat.position.set(Math.cos(s.a) * s.r, 0, Math.sin(s.a) * s.r); });
+        this.vesselObjects.forEach(v => { v.t = (v.t + dt * v.s) % 1; v.ship.position.copy(v.curve.getPoint(v.t)); v.ship.lookAt(v.curve.getPoint((v.t + 0.01) % 1)); });
+        this.cableMeshes.forEach(m => { if (m.userData.sabotaged) m.material.opacity = 0.3 + 0.7 * Math.abs(Math.sin(el * 6)); });
+        this.controls.update(); this.renderer.render(this.scene, this.camera);
       }
     }
 
-    /* =========================================================================
-       5. FastAPI + WebSocket 연동 브리지 (오프라인 데모 폴백 포함)
-       ========================================================================= */
-    class BackendBridge {
-      constructor() {
-        this.baseUrl = 'http://localhost:8000';
-        this.demoMode = false;
-        this.ws = null;
-        this.onWsMessage = null;
-        this.onWsStatus = null;
-        this.demoState = {
-          world_id: 'wld_demo_2027', snapshot_id: 'snap_demo_2027', player_id: 'plr_demo_01',
-          current_date: '2027-01-01', tick_count: 0, gdp: 1950, xp: 0, tier: 1, series: [],
-        };
-      }
-      setBaseUrl(u) { this.baseUrl = u.replace(/\/+$/, ''); }
-      async ping() {
-        try {
-          const r = await fetch(`${this.baseUrl}/openapi.json`, { signal: AbortSignal.timeout(2000) });
-          this.demoMode = !r.ok;
-          return r.ok;
-        } catch { this.demoMode = true; return false; }
-      }
-      async initializeWorld(payload) {
-        if (!this.demoMode) {
-          try {
-            const r = await fetch(`${this.baseUrl}/api/worlds/initialize`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
-            });
-            if (!r.ok) throw new Error(await r.text());
-            return await r.json();
-          } catch (error) {
-            console.error(error);
-            $('server-status-text').textContent = '서버 초기화 실패 · 설정을 확인하세요';
-            showBanner('서버 요청 실패 · 입력값과 로그를 확인하세요');
-            throw error;
-          }
-        }
-        const c = COUNTRY_BY_ISO3.get(payload.country_id) || COUNTRY_BY_ISO3.get('KOR');
-        this.demoState.gdp = c.gdp;
-        this.demoState.current_date = payload.start_date;
-        this.demoState.tick_count = 0;
-        this.demoState.series = [{ game_date: payload.start_date, initial_real_value: c.gdp, latest_real_observed_value: c.gdp, sim_value: c.gdp }];
-        return {
-          world_id: this.demoState.world_id, snapshot_id: this.demoState.snapshot_id, player_id: this.demoState.player_id,
-          role_type: payload.role_type, country_id: c.iso3, country_name_ko: c.ko,
-          start_date: payload.start_date, real_data_cutoff: payload.real_data_cutoff, difficulty: payload.difficulty,
-          data_transparency_notice: '[DEMO FALLBACK] Natural Earth 110m + 공개 통계 참조값으로 초기화되었습니다. 백엔드 실행 시 실시간 DB/WS와 동기화됩니다.',
-          nation_briefing: {
-            country_id: c.iso3, name_ko: c.ko, gdp_nominal_usd_bn: c.gdp, debt_to_gdp: 0.58, credit_rating: c.gdp > 1000 ? 'AA' : 'A',
-            bond_yield_10y: 0.042, tfr: c.iso3 === 'KOR' ? 0.75 : 1.55, energy_self_sufficiency: c.iso3 === 'KOR' ? 0.18 : 0.55,
-            power_grid_spare_gw: Math.max(2, Math.round(c.gdp / 140)), inheritance_tax_rate: c.iso3 === 'KOR' ? 0.50 : 0.25,
-          },
-          key_challenges: [
-            `${c.ko}(${c.iso3}) 초기 GDP $${c.gdp.toLocaleString()}B / 1인당 $${c.gdppc.toLocaleString()} — 글로벌 공급망 및 패권 경쟁 대응`,
-            c.iso3 === 'KOR' ? '초저출산(TFR 0.75) 및 에너지 수입 의존: AI 자동화·SMR 전력망 확보 필수' : '에너지·식량 안보 및 금리 변동성 관리 필요',
-            '독립 가상 역사 분기: 시작 이후의 모든 지표는 플레이어와 AI 선택으로만 변화합니다.',
-          ],
-          selectable_goals: [
-            { code: 'CORP_GEN2_FOUNDATION_AI', category: 'CORPORATION', title: '자체 Gen-2 파운데이션 모델 상용 배포', description: '전력·연산 병목을 돌파해 글로벌 보급률 25%를 달성합니다.', metric: 'ai_adoption_pct', target: 25, unit: '%', current_value: 4, reward_xp: 750, reward_trait: 'FOUNDATION_AI_PIONEER' },
-            { code: 'CORP_VERTICAL_EMPIRE', category: 'CORPORATION', title: '공급망 수직계열화 (자회사 3곳)', description: 'SMR·소재·물류 자회사를 인수해 원가 충격 내성을 확보합니다.', metric: 'vertical_subsidiaries', target: 3, unit: '개사', current_value: 1, reward_xp: 600, reward_trait: 'SUPPLY_CHAIN_SOVEREIGN' },
-            { code: 'DYN_HOLDING_SHIELD', category: 'DYNASTY', title: '다세대 지배구조 방패 구축', description: '지주사·공익재단으로 의결권 33.4% 이상을 유지합니다.', metric: 'min_voting_pct', target: 33.4, unit: '%', current_value: 28, reward_xp: 550, reward_trait: 'DYNASTIC_GOVERNANCE' },
-            { code: 'NAT_FOOD_SECURITY_90', category: 'NATION', title: '식량 안보 방파제 구축 (90일)', description: '식량 비축 일수 90일 이상을 확보합니다.', metric: 'food_reserve_days', target: 90, unit: '일', current_value: 60, reward_xp: 450, reward_trait: 'FOOD_RESILIENCE_PIONEER' },
-          ],
-        };
-      }
-      async registerGoals(wid, pid, codes, allGoals) {
-        if (!this.demoMode) {
-          const r = await fetch(`${this.baseUrl}/api/worlds/${wid}/players/${pid}/goals`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ goal_codes: codes }),
-          });
-          if (!r.ok) throw new Error(await r.text());
-          return await r.json();
-        }
-        return {
-          active_milestones_tracker: allGoals.filter(g => codes.includes(g.code)).map(g => ({
-            goal_code: g.code, title: g.title, progress_pct: Math.min(100, Math.round((g.current_value / g.target) * 100)),
-          })),
-        };
-      }
-      connectWebSocket(wid, pid) {
-        if (this.demoMode) { this.onWsStatus?.('DEMO MODE'); return; }
-        if (this.ws) this.ws.close();
-        this.ws = new WebSocket(this.baseUrl.replace(/^http/, 'ws') + `/ws/worlds/${wid}?player_id=${encodeURIComponent(pid)}`);
-        this.ws.onopen = () => this.onWsStatus?.('LIVE WS');
-        this.ws.onclose = () => this.onWsStatus?.('DISCONNECTED');
-        this.ws.onmessage = (e) => { try { this.onWsMessage?.(JSON.parse(e.data)); } catch {} };
-      }
-      sendChat(message) {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type: 'WORLD_CHAT', message }));
-        else this.onWsMessage?.({ type: 'WORLD_CHAT', seq: ++this.demoState.tick_count, payload: { sender_handle: 'YOU (DEMO)', message } });
-      }
-      async advanceQuarters(wid, quarters = 1) {
-        if (!this.demoMode) {
-          const r = await fetch(`${this.baseUrl}/api/worlds/${wid}/tick/quarter-sync`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quarters }),
-          });
-          if (!r.ok) throw new Error(await r.text());
-          return await r.json();
-        }
-        for (let i = 0; i < quarters; i++) {
-          this.demoState.tick_count += 1;
-          const d = new Date(this.demoState.current_date); d.setMonth(d.getMonth() + 3);
-          this.demoState.current_date = d.toISOString().slice(0, 10);
-          this.demoState.gdp = +(this.demoState.gdp * 1.0085).toFixed(2);
-          this.demoState.xp += 85;
-          const initVal = this.demoState.series[0]?.initial_real_value || this.demoState.gdp;
-          this.demoState.series.push({
-            game_date: this.demoState.current_date, initial_real_value: initVal,
-            latest_real_observed_value: +(initVal * (1 + 0.005 * this.demoState.tick_count)).toFixed(2),
-            sim_value: this.demoState.gdp,
-          });
-          this.onWsMessage?.({
-            type: 'TICK_COMPLETED', seq: this.demoState.tick_count,
-            payload: {
-              current_date: this.demoState.current_date, annual_tick_executed: this.demoState.tick_count % 4 === 0,
-              headlines: [{ event_type: 'MACRO', headline: `[DEMO] ${this.demoState.current_date} 분기 정산 완료 (GDP $${this.demoState.gdp.toLocaleString()}B)` }],
-            },
-          });
-        }
-      }
-      async spawnDilemma(wid, pid, code) {
-        if (!this.demoMode) {
-          const r = await fetch(`${this.baseUrl}/api/worlds/${wid}/dilemmas/spawn`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ target_player_id: pid, event_code: code, context_refs: {} }),
-          });
-          if (!r.ok) throw new Error(await r.text());
-          return await r.json();
-        }
-        this.onWsMessage?.({
-          type: 'DILEMMA_CARD', seq: ++this.demoState.tick_count,
-          payload: {
-            instance_id: 'dil_demo_' + Date.now(), event_code: code, category: 'AI_SAFETY', triggered_at_date: this.demoState.current_date,
-            options: {
-              title: '파운데이션 모델 Zero-Day 가중치 탈취 탐지',
-              summary: '해외 APT 조직이 학습 클러스터 내부망을 뚫고 모델 체크포인트 유출을 시도 중입니다.',
-              options: [
-                { key: 'OPEN_WEIGHT_PIVOT', label: '오픈웨이트 전면 공개로 탈취 무력화 & 생태계 장악', preview: '글로벌 보급률 +18%, 트레잇 OPEN_STANDARD_KING 획득' },
-                { key: 'AIRGAP_LOCKDOWN_TRACE', label: '에어갭 봉쇄 및 워터마크 역추적·합동수사', preview: '현금 -$0.6B, 가중치 보안 +28, 외교 긴장 +10' },
-              ],
-            },
-          },
-        });
-      }
-      async resolveDilemma(wid, iid, pid, key) {
-        if (!this.demoMode) {
-          const r = await fetch(`${this.baseUrl}/api/worlds/${wid}/dilemmas/${iid}/resolve`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ player_id: pid, chosen_option_key: key }),
-          });
-          if (!r.ok) throw new Error(await r.text());
-          return await r.json();
-        }
-        this.demoState.xp += 240;
-        this.onWsMessage?.({
-          type: 'DILEMMA_RESOLVED', seq: ++this.demoState.tick_count,
-          payload: {
-            chronicle_headline: key === 'OPEN_WEIGHT_PIVOT' ? '오픈웨이트 전격 공개로 가중치 탈취 무력화' : '합동 방첩 수사 및 에어갭 봉쇄 완료',
-            trait_granted: key === 'OPEN_WEIGHT_PIVOT' ? { trait_code: 'OPEN_STANDARD_KING' } : null,
-            applied_changes: { progression: { xp: this.demoState.xp, tier: 1 } },
-          },
-        });
-      }
-      async fetchComparison(wid, eid, mc) {
-        if (!this.demoMode) {
-          const r = await fetch(`${this.baseUrl}/api/worlds/${wid}/comparison?entity_id=${eid}&metric_code=${mc}`);
-          if (r.ok) return await r.json();
-        }
-        return { disclaimer: '시뮬레이션 결과는 가상 모델 계산값이며 실제 정책 효과를 증명하지 않습니다.', series: this.demoState.series };
-      }
+    const globe = new GlobeEngine(document.getElementById('globe-canvas'));
+    const $ = id => document.getElementById(id);
+    const state = { baseUrl: 'http://localhost:8000', demoMode: true, selectedIso3: 'KOR', continent: 'ALL', sort: 'GDP_DESC', q: '', worldId: 'wld_demo', playerId: 'plr_demo', goals: new Set(), briefing: null, ws: null, tick: 0, gdp: 1950, curDate: '2027-01-01', sabotaged: false };
+
+    function renderTable() {
+      const q = state.q.toLowerCase();
+      const rows = COUNTRIES.filter(c => (state.continent === 'ALL' || c.continent === state.continent) && (!q || c.ko.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.iso3.toLowerCase().includes(q)));
+      if (state.sort === 'GDP_DESC') rows.sort((a, b) => b.gdp - a.gdp);
+      else if (state.sort === 'POP_DESC') rows.sort((a, b) => b.pop - a.pop);
+      else if (state.sort === 'GDPPC_DESC') rows.sort((a, b) => b.gdppc - a.gdppc);
+      else rows.sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
+      $('country-tbody').innerHTML = rows.map(c => `<tr data-iso="${c.iso3}" class="${c.iso3 === state.selectedIso3 ? 'selected' : ''}"><td class="mono" style="color:var(--cyan);">${c.iso3}</td><td><b>${c.ko}</b> <span style="color:var(--muted);">${c.en}</span></td><td><span class="badge">${c.status}</span></td><td class="mono" style="text-align:right;">${c.gdp.toLocaleString()}</td><td class="mono" style="text-align:right;">${c.pop}</td></tr>`).join('');
+      $('country-tbody').querySelectorAll('tr').forEach(tr => tr.onclick = () => pickCountry(tr.dataset.iso));
     }
 
-    /* =========================================================================
-       6. 컨트롤러 & 195개국 검색·대륙 필터·GDP 정렬 UI 바인딩
-       ========================================================================= */
-    const globe = new NaturalEarthGlobeEngine(document.getElementById('globe-canvas'));
-    const bridge = new BackendBridge();
-    const $ = (id) => document.getElementById(id);
-
-    const state = {
-      selectedIso3: 'KOR',
-      continentFilter: 'ALL',
-      sortMode: 'GDP_DESC',
-      searchQuery: '',
-      briefing: null,
-      worldId: null,
-      playerId: null,
-      selectedGoals: new Set(),
-      traits: [],
-      sabotaged: false,
-      dilemmaPool: ["MAC_01_SUBMARINE_CABLE_SABOTAGE", "MAC_02_CB_RATE_CLASH", "MAC_03_CHOK_BLOCKADE_INSURANCE", "MAC_04_CBAM_TRADE_RETALIATION", "MAC_05_SOVEREIGN_BOND_ATTACK", "DYN_01_SIBLING_SUCCESSION_WAR", "DYN_02_OFFSHORE_TAX_AUDIT", "DYN_03_MARRIAGE_ALLIANCE", "DYN_04_HEIR_SCANDAL_LEAK", "DYN_05_FAMILY_OFFICE_LIQUIDITY", "CORP_01_ACTIVIST_HEDGE_RAID", "CORP_02_ANTITRUST_BREAKUP", "CORP_03_HOSTILE_TAKEOVER_DEFENSE", "CORP_04_VERTICAL_SMR_ACQUISITION", "CORP_05_SYSTEMIC_TAX_BARGAIN", "AI_01_WEIGHT_THEFT_CRISIS", "AI_02_POWER_GRID_PRIORITY", "AI_03_OPEN_WEIGHT_PIVOT", "AI_04_LABOR_AUTOMATION_STRIKE", "AI_05_ALIGNMENT_ANOMALY"],
-      dilemmaIdx: 0,
-    };
-
-    function filterAndSortCountries(query, continent, sortBy) {
-      const q = (query || '').trim().toLowerCase();
-      let list = COUNTRIES.filter(c => {
-        if (continent !== 'ALL' && c.continent !== continent) return false;
-        if (!q) return true;
-        return c.ko.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.iso3.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q);
-      });
-      if (sortBy === 'GDP_DESC') list.sort((a, b) => b.gdp - a.gdp);
-      else if (sortBy === 'POP_DESC') list.sort((a, b) => b.pop - a.pop);
-      else if (sortBy === 'GDPPC_DESC') list.sort((a, b) => b.gdppc - a.gdppc);
-      else if (sortBy === 'NAME_ASC') list.sort((a, b) => a.ko.localeCompare(b.ko, 'ko'));
-      return list;
-    }
-
-    function statusBadgeHtml(st) {
-      if (st === 'UN_MEMBER') return '<span class="badge">UN</span>';
-      if (st === 'UN_OBSERVER') return '<span class="badge ok">OBS</span>';
-      if (st === 'AUTONOMOUS') return '<span class="badge ok">AUTO</span>';
-      return '<span class="badge warn">DISP</span>';
-    }
-
-    function renderCountryPickerTable() {
-      const rows = filterAndSortCountries(state.searchQuery, state.continentFilter, state.sortMode);
-      const tbody = $('country-tbody');
-      tbody.innerHTML = rows.map(c => `
-        <tr data-iso="${c.iso3}" class="${c.iso3 === state.selectedIso3 ? 'selected' : ''}">
-          <td class="mono" style="color:var(--cyan); font-weight:700;">${c.iso3}</td>
-          <td><b>${c.ko}</b> <span style="color:var(--muted); font-size:11px;">${c.en}</span></td>
-          <td>${statusBadgeHtml(c.status)}</td>
-          <td class="mono" style="text-align:right;">${c.gdp >= 10 ? c.gdp.toLocaleString() : c.gdp.toFixed(2)}</td>
-          <td class="mono" style="text-align:right;">${c.pop >= 1 ? c.pop.toFixed(1) : c.pop.toFixed(3)}</td>
-        </tr>
-      `).join('');
-
-      tbody.querySelectorAll('tr').forEach(tr => {
-        tr.onclick = () => {
-          sfx.play('click');
-          selectOnboardingCountry(tr.dataset.iso);
-        };
-      });
-    }
-
-    function selectOnboardingCountry(iso3) {
-      const c = COUNTRY_BY_ISO3.get(iso3);
-      if (!c) return;
+    function pickCountry(iso3) {
+      const c = COUNTRY_BY_ISO3.get(iso3); if (!c) return;
       state.selectedIso3 = iso3;
-      $('inp-selected-country-ro').value = `${c.iso3} — ${c.ko} (${c.capital})`;
-      globe.selectCountry(iso3, true);
-      renderCountryPickerTable();
-
-      $('selected-country-preview').innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <div>
-            <span class="mono" style="color:var(--cyan); font-weight:700; font-size:14px;">${c.iso3}</span>
-            <b style="font-size:15px; margin-left:6px;">${c.ko}</b>
-            <span style="color:var(--muted); font-size:11px; margin-left:4px;">${c.en}</span>
-          </div>
-          ${statusBadgeHtml(c.status)}
-        </div>
-        <div class="kv-grid-4">
-          <div class="kv-box"><div class="k">CAPITAL</div><div class="v">${c.capital}</div></div>
-          <div class="kv-box"><div class="k">NOMINAL GDP</div><div class="v">$${c.gdp.toLocaleString()}B</div></div>
-          <div class="kv-box"><div class="k">POPULATION</div><div class="v">${c.pop}M</div></div>
-          <div class="kv-box"><div class="k">GDP PER CAPITA</div><div class="v">$${c.gdppc.toLocaleString()}</div></div>
-        </div>
-        <div class="mono" style="font-size:10px; color:var(--muted); margin-top:7px;">
-          좌표 (${c.lat.toFixed(2)}, ${c.lon.toFixed(2)}) · 대륙 ${c.continent} · 출처: Natural Earth 1:110m + 공개 통계 참조(ESTIMATED/OBSERVED)
-        </div>
-      `;
-    }
-
-    function renderInGameDirectory() {
-      const rows = filterAndSortCountries($('dir-search').value, 'ALL', $('dir-sort').value);
-      const tbody = $('dir-tbody');
-      tbody.innerHTML = rows.map(c => `
-        <tr data-iso="${c.iso3}">
-          <td class="mono" style="color:var(--cyan); font-weight:700;">${c.iso3}</td>
-          <td><b>${c.ko}</b> <span style="color:var(--muted); font-size:11px;">${c.en}</span></td>
-          <td class="mono" style="font-size:10px; color:var(--muted);">${c.continent}</td>
-          <td class="mono" style="text-align:right;">$${c.gdp.toLocaleString()}B</td>
-          <td class="mono" style="text-align:right;">${c.pop}M</td>
-        </tr>
-      `).join('');
-      tbody.querySelectorAll('tr').forEach(tr => {
-        tr.onclick = () => {
-          const c = COUNTRY_BY_ISO3.get(tr.dataset.iso);
-          if (!c) return;
-          sfx.play('click');
-          globe.selectCountry(c.iso3, true);
-          renderDetailPanel(c);
-          $('directory-modal').classList.add('hidden');
-        };
-      });
-    }
-
-    function renderDetailPanel(c) {
+      $('inp-selected-country-ro').value = `${c.iso3} — ${c.ko}`;
+      globe.selectCountry(iso3);
+      renderTable();
+      $('selected-country-preview').innerHTML = `<div class="kv-grid-4"><div class="kv-box"><div class="k">CAPITAL</div><div class="v">${c.capital}</div></div><div class="kv-box"><div class="k">GDP</div><div class="v">$${c.gdp.toLocaleString()}B</div></div><div class="kv-box"><div class="k">POP</div><div class="v">${c.pop}M</div></div><div class="kv-box"><div class="k">GDP/CAP</div><div class="v">$${c.gdppc.toLocaleString()}</div></div></div>`;
       $('node-title').textContent = `${c.iso3} // ${c.ko}`;
-      $('node-tag').textContent = c.status;
-      $('node-kpis').innerHTML = `
-        <div class="kv-box"><div class="k">CAPITAL</div><div class="v">${c.capital}</div></div>
-        <div class="kv-box"><div class="k">NOMINAL GDP</div><div class="v">$${c.gdp.toLocaleString()}B</div></div>
-        <div class="kv-box"><div class="k">POPULATION</div><div class="v">${c.pop}M</div></div>
-        <div class="kv-box"><div class="k">GDP / CAPITA</div><div class="v">$${c.gdppc.toLocaleString()}</div></div>
-        <div class="kv-box"><div class="k">COORDINATES</div><div class="v">${c.lat.toFixed(1)}, ${c.lon.toFixed(1)}</div></div>
-        <div class="kv-box"><div class="k">CONTINENT</div><div class="v">${c.continent}</div></div>
-      `;
+      $('node-kpis').innerHTML = `<div class="kv-box"><div class="k">CAPITAL</div><div class="v">${c.capital}</div></div><div class="kv-box"><div class="k">GDP</div><div class="v">$${c.gdp.toLocaleString()}B</div></div><div class="kv-box"><div class="k">POP</div><div class="v">${c.pop}M</div></div><div class="kv-box"><div class="k">COORD</div><div class="v">${c.lat.toFixed(1)},${c.lon.toFixed(1)}</div></div>`;
     }
 
-    function appendLog(text, level = '') {
-      const box = $('log-stream'), div = document.createElement('div');
-      div.className = `log-line ${level}`;
-      div.textContent = `[${new Date().toTimeString().slice(0, 8)}] ${text}`;
-      box.prepend(div);
-    }
+    function logMsg(t, cls = '') { const d = document.createElement('div'); d.className = `log-line ${cls}`; d.textContent = `[${new Date().toTimeString().slice(0,8)}] ${t}`; $('log-stream').prepend(d); }
+    globe.onCountryPick = c => { pickCountry(c.iso3); logMsg(`GEOINT: ${c.ko}(${c.iso3}) 선택`); };
 
-    function appendChat(handle, msg) {
-      const box = $('chat-stream'), div = document.createElement('div');
-      div.className = 'log-line';
-      const sender = document.createElement('span');
-      sender.style.color = 'var(--cyan)';
-      sender.textContent = handle + ': ';
-      div.append(sender, document.createTextNode(msg));
-      box.appendChild(div); box.scrollTop = box.scrollHeight;
-    }
-
-    function showBanner(text, isCrisis = false) {
-      const b = $('alert-banner'); b.textContent = text;
-      b.className = isCrisis ? 'crisis' : '';
-      sfx.play(isCrisis ? 'alert' : 'chime');
-      clearTimeout(b._t); b._t = setTimeout(() => b.classList.add('hidden'), 4200);
-    }
-
-    function openDilemmaModal(dil) {
-      const body = dil.options && !Array.isArray(dil.options) ? dil.options : { title: dil.event_code, summary: '긴급 전략 의사결정이 필요합니다.', options: dil.options || [] };
-      $('dil-badge').textContent = `${dil.category || 'EVENT'} // ${dil.event_code}`;
-      $('dil-title').textContent = body.title || dil.event_code;
-      $('dil-date').textContent = dil.triggered_at_date || '';
-      $('dil-summary').textContent = body.summary || '';
-      const wrap = $('dil-options'); wrap.innerHTML = '';
-      (body.options || []).forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'dilemma-opt';
-        btn.innerHTML = `<span class="opt-title">${opt.label || opt.key}</span><span class="opt-prev">${opt.preview || ''}</span>`;
-        btn.onclick = async () => {
-          sfx.play('click');
-          await bridge.resolveDilemma(state.worldId, dil.instance_id, state.playerId, opt.key);
-          $('dilemma-modal').classList.add('hidden');
-        };
-        wrap.appendChild(btn);
-      });
-      $('dilemma-modal').classList.remove('hidden');
-      sfx.play('alert');
-    }
-
-    function drawComparisonSvg(series) {
-      const svg = $('comparison-svg');
-      if (!series?.length) { svg.innerHTML = ''; return; }
-      const vals = series.flatMap(s => [s.initial_real_value, s.latest_real_observed_value, s.sim_value].filter(v => v != null));
-      const minV = Math.min(...vals) * 0.96, maxV = Math.max(...vals) * 1.04 + 0.001;
-      const xOf = (i) => 48 + (i / Math.max(1, series.length - 1)) * 580;
-      const yOf = (v) => 190 - ((v - minV) / (maxV - minV)) * 160;
-      const poly = (k) => series.map((s, i) => s[k] != null ? `${xOf(i).toFixed(1)},${yOf(s[k]).toFixed(1)}` : null).filter(Boolean).join(' ');
-      svg.innerHTML = `
-        <line x1="48" y1="190" x2="630" y2="190" stroke="rgba(122,147,178,0.35)" />
-        <line x1="48" y1="25" x2="48" y2="190" stroke="rgba(122,147,178,0.35)" />
-        <polyline fill="none" stroke="#ffb800" stroke-width="2" stroke-dasharray="5,4" points="${poly('initial_real_value')}" />
-        <polyline fill="none" stroke="#00e676" stroke-width="2" points="${poly('latest_real_observed_value')}" />
-        <polyline fill="none" stroke="#00f0ff" stroke-width="3" points="${poly('sim_value')}" />
-        <text x="52" y="20" fill="#7a93b2" font-size="10" font-family="monospace">MAX ${maxV.toFixed(1)}</text>
-        <text x="52" y="208" fill="#7a93b2" font-size="10" font-family="monospace">${series[0].game_date} &rarr; ${series[series.length-1].game_date}</text>
-      `;
-    }
-
-    /* 지구본 직접 클릭(110m 국경선 / 핀) 이벤트 */
-    globe.onCountryPick = (c) => {
-      sfx.play('click');
-      globe.selectCountry(c.iso3, true);
-      renderDetailPanel(c);
-      if (!$('onboarding-modal').classList.contains('hidden')) {
-        selectOnboardingCountry(c.iso3);
-      } else {
-        appendLog(`GEOINT: ${c.ko}(${c.iso3}) 국경선 포커스 — GDP $${c.gdp.toLocaleString()}B / 인구 ${c.pop}M`);
-      }
-    };
-
-    /* WebSocket 수신 핸들러 */
-    bridge.onWsStatus = (st) => { $('hud-ws').textContent = st; $('hud-ws').style.color = st === 'LIVE WS' ? 'var(--emerald)' : 'var(--amber)'; };
-    bridge.onWsMessage = (env) => {
-      if (env.seq) $('ws-seq-label').textContent = `SEQ #${env.seq}`;
-      const p = env.payload || {};
-      if (env.type === 'WORLD_SYNC') {
-        $('hud-date').textContent = p.world?.current_date || $('hud-date').textContent;
-        $('online-count').textContent = `ONLINE: ${(p.online_players || []).length || 1}`;
-        appendLog(`WORLD_SYNC 완료 — Tick #${p.world?.tick_count ?? 0}`, 'ok');
-        if (p.pending_dilemmas?.length) openDilemmaModal(p.pending_dilemmas[0]);
-      } else if (env.type === 'TICK_COMPLETED') {
-        $('hud-date').textContent = p.current_date;
-        globe.boostNightLights(0.15);
-        const incoming = p.headlines || [];
-        if (incoming.length > 6) appendLog('국제 정세 변동 ' + incoming.length + '건 · 최근 6건 표시');
-        incoming.slice(-6).forEach(h => appendLog(`[${h.event_type}] ${h.headline}`, h.event_type === 'CRISIS' ? 'crisis' : 'ok'));
-        if (bridge.demoMode) {
-          $('hud-gdp').textContent = bridge.demoState.gdp.toLocaleString();
-          $('hud-tier').textContent = `T${bridge.demoState.tier} · ${bridge.demoState.xp} XP`;
-        }
-      } else if (env.type === 'CRISIS_ALERT') {
-        showBanner(`CRISIS ALERT [${p.severity}] — 긴급 위기·전염 경보`, true);
-        appendLog(p.headline || `위기 ${p.crisis_events?.length || 0}건 · 금융 전염 ${p.contagion_alerts?.length || 0}건`, 'crisis');
-      } else if (env.type === 'DILEMMA_CARD') {
-        openDilemmaModal(p);
-      } else if (env.type === 'DILEMMA_RESOLVED') {
-        showBanner(`결정 집행: ${p.chronicle_headline}`);
-        appendLog(`RESOLVED: ${p.chronicle_headline}`, 'ok');
-        if (p.trait_granted) {
-          state.traits.push(p.trait_granted.trait_code);
-          $('traits-box').innerHTML = state.traits.map(t => `<span class="badge ok">${t}</span>`).join('');
-        }
-        if (p.applied_changes?.progression) {
-          const pr = p.applied_changes.progression;
-          $('hud-tier').textContent = `T${pr.tier} · ${pr.xp} XP`;
-        }
-      } else if (env.type === 'WORLD_CHAT') {
-        appendChat(p.sender_handle, p.message);
-      }
-    };
-
-    /* 검색·대륙·정렬·무작위 컨트롤 바인딩 */
-    $('country-search').oninput = (e) => { state.searchQuery = e.target.value; renderCountryPickerTable(); };
-    $('country-sort').onchange = (e) => { state.sortMode = e.target.value; renderCountryPickerTable(); };
-    $('continent-tabs').querySelectorAll('.pill-btn').forEach(btn => {
-      btn.onclick = () => {
-        sfx.play('click');
-        $('continent-tabs').querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.continentFilter = btn.dataset.cont;
-        renderCountryPickerTable();
-      };
-    });
-    $('btn-random-country').onclick = () => {
-      sfx.play('chime');
-      const pool = filterAndSortCountries('', state.continentFilter, state.sortMode);
-      const pick = pool[Math.floor(Math.random() * pool.length)] || COUNTRIES[0];
-      selectOnboardingCountry(pick.iso3);
-    };
-
-    /* 온보딩 및 메인 메뉴 버튼 */
-    if (location.protocol.startsWith('http')) $('api-base-input').value = location.origin;
-    $('btn-ping-server').onclick = async () => {
-      bridge.setBaseUrl($('api-base-input').value.trim());
-      const ok = await bridge.ping();
-      $('server-status-text').textContent = ok ? '상태: FastAPI 서버 연결 확인 (LIVE)' : '상태: 서버 미응답 (DEMO 폴백 활성)';
-      $('server-status-text').style.color = ok ? 'var(--emerald)' : 'var(--amber)';
-    };
-    $('btn-new-game').onclick = () => { sfx.play('click'); $('onboarding-modal').classList.remove('hidden'); selectOnboardingCountry(state.selectedIso3); };
+    $('country-search').oninput = e => { state.q = e.target.value; renderTable(); };
+    $('country-sort').onchange = e => { state.sort = e.target.value; renderTable(); };
+    $('continent-tabs').querySelectorAll('.pill-btn').forEach(b => b.onclick = () => { $('continent-tabs').querySelectorAll('.pill-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.continent = b.dataset.cont; renderTable(); });
+    $('btn-random-country').onclick = () => pickCountry(COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)].iso3);
+    $('btn-new-game').onclick = () => { $('onboarding-modal').classList.remove('hidden'); pickCountry(state.selectedIso3); };
     $('btn-close-onboarding').onclick = () => $('onboarding-modal').classList.add('hidden');
-    $('btn-pure-globe').onclick = () => {
-      $('main-menu').classList.add('hidden'); $('hud-layer').classList.remove('hidden');
-      $('overlay-mode').value = 'NONE'; $('overlay-opacity').value = 0; $('opacity-val').textContent = '0%';
-      globe.setOverlayMode('NONE');
-      renderDetailPanel(COUNTRY_BY_ISO3.get(state.selectedIso3));
-    };
+    $('btn-pure-globe').onclick = () => { $('main-menu').classList.add('hidden'); $('hud-layer').classList.remove('hidden'); globe.overlayMode = 'NONE'; globe._drawOverlay(); };
 
-    async function launchInitialize() {
-      bridge.setBaseUrl($('api-base-input').value.trim());
-      await bridge.ping();
-      const payload = {
-        world_name: $('inp-world-name').value.trim(),
-        world_type: $('inp-world-type').value,
-        start_date: $('inp-start-date').value.trim(),
-        real_data_cutoff: $('inp-cutoff-date').value.trim(),
-        difficulty: $('inp-difficulty').value,
-        real_event_mode: 'INDEPENDENT',
-        rng_seed: Number($('inp-seed').value) || 20270925,
-        account_handle: $('inp-handle').value.trim() || 'player_one',
-        role_type: $('inp-role').value,
-        country_id: state.selectedIso3,
-        character_setup: { full_name: $('inp-fullname').value.trim() || '이재윤', birth_year: 2000, background: 'ENTREPRENEUR', education_major: 'AI_ENG' },
-        corporation_setup: { corp_name: $('inp-corp-name').value.trim(), industry: $('inp-industry').value, initial_stage: 'BOOTSTRAP', initial_capital_bn: 0.12 },
-        dynasty_setup: { dynasty_name: $('inp-dynasty-name').value.trim(), governance_vehicle: $('inp-gov-vehicle').value, initial_aum_bn: 0.25, heir_name: $('inp-heir-name').value.trim() || '이세은', heir_birth_year: 2025 },
-      };
-      const brief = await bridge.initializeWorld(payload);
-      state.briefing = brief; state.worldId = brief.world_id; state.playerId = brief.player_id; state.selectedGoals.clear();
-
-      $('onboarding-modal').classList.add('hidden');
-      $('brief-title').textContent = `${brief.country_name_ko} (${brief.country_id}) · ${brief.role_type} 시작 브리핑`;
-      $('brief-meta').textContent = `START ${brief.start_date} // CUTOFF ${brief.real_data_cutoff}`;
-      $('brief-notice').textContent = '게임용 가상 수치입니다. ' + brief.data_transparency_notice;
-
-      const nb = brief.nation_briefing;
-      $('brief-stats').innerHTML = `
-        <div class="kv-box"><div class="k">GDP NOMINAL</div><div class="v">$${Number(nb.gdp_nominal_usd_bn).toLocaleString()}B</div></div>
-        <div class="kv-box"><div class="k">DEBT / RATING</div><div class="v">${(nb.debt_to_gdp*100).toFixed(1)}% / ${nb.credit_rating}</div></div>
-        <div class="kv-box"><div class="k">TFR / POWER</div><div class="v">${nb.tfr} / ${nb.power_grid_spare_gw}GW</div></div>
-        <div class="kv-box"><div class="k">INHERITANCE TAX</div><div class="v">${(nb.inheritance_tax_rate*100).toFixed(0)}%</div></div>
-      `;
-      $('brief-challenges').innerHTML = brief.key_challenges.map(c => `<li>${c}</li>`).join('');
-
-      const gWrap = $('brief-goals'); gWrap.innerHTML = '';
-      brief.selectable_goals.forEach(g => {
-        const card = document.createElement('div'); card.className = 'goal-card';
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-            <span class="badge">${g.category}</span><span class="mono" style="font-size:10px; color:var(--emerald);">+${g.reward_xp} XP</span>
-          </div>
-          <h4>${g.title}</h4><p>${g.description}</p>
-        `;
-        card.onclick = () => {
-          sfx.play('click');
-          if (state.selectedGoals.has(g.code)) { state.selectedGoals.delete(g.code); card.classList.remove('selected'); }
-          else if (state.selectedGoals.size < 3) { state.selectedGoals.add(g.code); card.classList.add('selected'); }
-          $('goal-select-count').textContent = `선택된 목표: ${state.selectedGoals.size} / 3`;
-          $('btn-confirm-goals').disabled = state.selectedGoals.size === 0;
-        };
-        gWrap.appendChild(card);
-      });
-      $('briefing-modal').classList.remove('hidden');
+    async function ping() {
+      state.baseUrl = $('api-base-input').value.trim().replace(/\/+$/, '');
+      try { const r = await fetch(`${state.baseUrl}/health`, { signal: AbortSignal.timeout(2000) }); state.demoMode = !r.ok; } catch { state.demoMode = true; }
+      $('server-status-text').textContent = state.demoMode ? '상태: 오프라인 DEMO 폴백 모드' : '상태: FastAPI 서버 LIVE 연결';
+      $('hud-ws').textContent = state.demoMode ? 'DEMO' : 'LIVE';
     }
+    $('btn-ping-server').onclick = ping;
 
-    $('btn-submit-init').onclick = launchInitialize;
-    $('btn-quick-demo').onclick = () => { state.selectedIso3 = 'KOR'; launchInitialize(); };
-
-    $('btn-confirm-goals').onclick = async () => {
-      sfx.play('chime');
-      const res = await bridge.registerGoals(state.worldId, state.playerId, [...state.selectedGoals], state.briefing.selectable_goals);
-      $('briefing-modal').classList.add('hidden');
-      $('main-menu').classList.add('hidden');
-      $('hud-layer').classList.remove('hidden');
-
-      const c = COUNTRY_BY_ISO3.get(state.briefing.country_id) || COUNTRY_BY_ISO3.get('KOR');
-      const nb = state.briefing.nation_briefing;
-      $('hud-date').textContent = state.briefing.start_date;
-      $('hud-nation').textContent = `${c.iso3} ${c.ko}`;
-      $('hud-gdp').textContent = Number(nb.gdp_nominal_usd_bn).toLocaleString();
-      $('hud-credit').textContent = `${nb.credit_rating} / ${(nb.bond_yield_10y*100).toFixed(1)}%`;
-      $('hud-role-badge').textContent = state.briefing.role_type;
-      $('milestone-list').innerHTML = res.active_milestones_tracker.map(m => `
-        <div class="ms-row">
-          <div class="ms-top"><span>${m.title}</span><span class="mono" style="color:var(--cyan);">${m.progress_pct}%</span></div>
-          <div class="progress-track"><div class="progress-fill" style="width:${m.progress_pct}%;"></div></div>
-        </div>
-      `).join('');
-
-      renderDetailPanel(c);
-      globe.selectCountry(c.iso3, true);
-      globe.addProjectBeacon(c.lat, c.lon, 0x00f0ff, 0.16);
-      bridge.connectWebSocket(state.worldId, state.playerId);
-      appendLog(`독립 가상 세계 개시 — ${c.ko}(${c.iso3}), Snapshot ${state.briefing.snapshot_id} 고정`, 'ok');
-      showBanner(`${c.ko} 작전 개시 — 지구본의 어느 국가든 클릭해 관측할 수 있습니다.`);
-    };
-
-    /* 인게임 HUD & 디렉터리 액션 */
-    $('btn-tick-1').onclick = () => { sfx.play('click'); bridge.advanceQuarters(state.worldId, 1); };
-    $('btn-tick-4').onclick = () => { sfx.play('click'); bridge.advanceQuarters(state.worldId, 4); };
-    $('btn-spawn-dilemma').onclick = () => bridge.spawnDilemma(state.worldId, state.playerId, state.dilemmaPool[state.dilemmaIdx++ % state.dilemmaPool.length]);
-    $('btn-open-directory').onclick = () => { $('directory-modal').classList.remove('hidden'); renderInGameDirectory(); };
-    $('btn-close-directory').onclick = () => $('directory-modal').classList.add('hidden');
-    $('dir-search').oninput = renderInGameDirectory;
-    $('dir-sort').onchange = renderInGameDirectory;
-
-    $('btn-sim-sabotage').onclick = () => {
-      state.sabotaged = !state.sabotaged;
-      globe.sabotageCable('CABLE_KOR_SGP', state.sabotaged);
-      showBanner(state.sabotaged ? '경보: 서울-싱가포르 해저 광케이블 사보타주!' : '해저 광케이블 긴급 복구 완료', state.sabotaged);
-    };
-    $('btn-imint-scan').onclick = () => { showBanner('LEO 위성 IMINT 정찰 완료 — 광학/레이더 데이터 수신'); appendLog('IMINT: SAR-LEO-04 무료 정찰 패스 완료', 'ok'); };
-    $('btn-fuse-intel').onclick = () => { showBanner('NATO 첩보 교차 검증 완료 — A1 확증'); appendLog('FUSION: 순환보도 중복 제거 후 Multi-INT 교차 확증(94%)', 'ok'); };
-
-    document.querySelectorAll('.toggle-btn').forEach(btn => {
-      btn.onclick = () => { sfx.play('click'); btn.classList.toggle('active'); globe.toggleLayer(btn.dataset.layer, btn.classList.contains('active')); };
-    });
-    $('overlay-mode').onchange = (e) => {
-      globe.setOverlayMode(e.target.value);
-      if (e.target.value === 'NONE') { $('overlay-opacity').value = 0; $('opacity-val').textContent = '0%'; }
-      else if (Number($('overlay-opacity').value) === 0) { $('overlay-opacity').value = 35; $('opacity-val').textContent = '35%'; globe.setOverlayOpacity(35); }
-    };
-    $('overlay-opacity').oninput = (e) => { $('opacity-val').textContent = `${e.target.value}%`; globe.setOverlayOpacity(Number(e.target.value)); };
-    $('terrain-bump').oninput = (e) => { $('bump-val').textContent = `${(e.target.value/10).toFixed(1)}x`; globe.setTerrainBump(Number(e.target.value)); };
-
-    async function refreshComparison() {
-      const data = await bridge.fetchComparison(state.worldId, state.briefing?.country_id || state.selectedIso3, $('comp-metric').value);
-      $('comp-disclaimer').textContent = data.disclaimer;
-      drawComparisonSvg(data.series);
+    async function startInit() {
+      await ping();
+      const c = COUNTRY_BY_ISO3.get(state.selectedIso3);
+      state.gdp = c.gdp; state.curDate = $('inp-start-date').value;
+      $('onboarding-modal').classList.add('hidden'); $('main-menu').classList.add('hidden'); $('hud-layer').classList.remove('hidden');
+      $('hud-nation').textContent = `${c.iso3} ${c.ko}`; $('hud-gdp').textContent = c.gdp.toLocaleString(); $('hud-date').textContent = state.curDate;
+      pickCountry(c.iso3);
+      logMsg(`작전 개시: ${c.ko}(${c.iso3}) — ${state.demoMode ? 'DEMO' : 'LIVE'} 모드`, 'ok');
     }
-    $('btn-open-comparison').onclick = async () => { $('comparison-modal').classList.remove('hidden'); await refreshComparison(); };
-    $('btn-close-comparison').onclick = () => $('comparison-modal').classList.add('hidden');
-    $('btn-refresh-comparison').onclick = refreshComparison;
+    $('btn-submit-init').onclick = startInit;
+    $('btn-quick-demo').onclick = () => { state.selectedIso3 = 'KOR'; startInit(); };
+    $('btn-tick-1').onclick = () => { state.tick++; const d = new Date(state.curDate); d.setMonth(d.getMonth()+3); state.curDate = d.toISOString().slice(0,10); state.gdp = +(state.gdp*1.008).toFixed(1); $('hud-date').textContent = state.curDate; $('hud-gdp').textContent = state.gdp.toLocaleString(); logMsg(`분기 정산 완료 (${state.curDate}) GDP $${state.gdp}B`, 'ok'); };
+    $('btn-tick-4').onclick = () => { for (let i = 0; i < 4; i++) $('btn-tick-1').click(); };
+    $('btn-sim-sabotage').onclick = () => { state.sabotaged = !state.sabotaged; const m = globe.cableMeshes.get('CABLE_KOR_SGP'); if (m) { m.userData.sabotaged = state.sabotaged; m.material.color.setHex(state.sabotaged ? 0xff2a5f : 0x00e5ff); } logMsg(state.sabotaged ? '해저 케이블 사보타주 탐지!' : '해저 케이블 복구 완료', state.sabotaged ? 'crisis' : 'ok'); };
+    $('btn-imint-scan').onclick = () => logMsg('IMINT: LEO 위성 무료 정찰 패스 완료', 'ok');
+    $('btn-fuse-intel').onclick = () => logMsg('NATO 첩보 교차 검증 완료: A1 확증', 'ok');
+    document.querySelectorAll('.toggle-btn').forEach(b => b.onclick = () => { b.classList.toggle('active'); const k = b.dataset.layer; if (k === 'rotate') globe.controls.autoRotate = b.classList.contains('active'); else if (globe.groups[k]) globe.groups[k].visible = b.classList.contains('active'); });
+    $('overlay-mode').onchange = e => { globe.overlayMode = e.target.value; globe._drawOverlay(); };
+    $('overlay-opacity').oninput = e => { $('opacity-val').textContent = `${e.target.value}%`; globe.ovMat.opacity = Number(e.target.value) / 100; };
+    $('terrain-bump').oninput = e => { $('bump-val').textContent = `${(e.target.value/10).toFixed(1)}x`; globe.uniforms.uBumpScale.value = Number(e.target.value) * 0.001; };
+    $('btn-send-chat').onclick = () => { const v = $('chat-input').value.trim(); if (!v) return; const d = document.createElement('div'); d.className = 'log-line'; d.textContent = `YOU: ${v}`; $('chat-stream').appendChild(d); $('chat-input').value = ''; };
 
-    $('btn-toggle-audio').onclick = (e) => { sfx.enabled = !sfx.enabled; e.target.textContent = sfx.enabled ? 'SFX ON' : 'SFX OFF'; };
-    $('btn-send-chat').onclick = () => { const v = $('chat-input').value.trim(); if (!v) return; bridge.sendChat(v); $('chat-input').value = ''; };
-    $('chat-input').onkeydown = (e) => { if (e.key === 'Enter') $('btn-send-chat').click(); };
-
-    /* 부팅 시 Natural Earth 110m 비동기 로드 + 초기 국가 목록 렌더 */
-    renderCountryPickerTable();
-    selectOnboardingCountry('KOR');
-    globe.loadNaturalEarthAtlas().then(info => {
-      $('atlas-status-text').textContent = info.ok
-        ? `지도 데이터: ${info.source} (${info.polygonCount}개 국경 폴리곤 + 202개국 레지스트리 로드 완료)`
-        : '지도 데이터: 오프라인 모드 (202개국 좌표 핀 기반 동작)';
-      $('atlas-hud-badge').textContent = info.ok ? `${info.polygonCount} POLY` : 'PIN MODE';
-      $('server-status-text').textContent = '상태: 준비 완료 (서버 실행 시 실시간 연동, 미연결 시 DEMO 자동 실행)';
+    renderTable(); pickCountry('KOR'); ping();
+    globe.loadAtlas().then(info => {
+      $('atlas-status-text').textContent = info.ok ? `지도 데이터: Natural Earth 1:110m (${info.count}개 폴리곤 로드 완료)` : '지도 데이터: 오프라인 폴백 모드';
+      $('atlas-hud-badge').textContent = info.ok ? `${info.count} POLY` : 'OFFLINE';
     });
   </script>
 </body>

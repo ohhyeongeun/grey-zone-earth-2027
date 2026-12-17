@@ -1,15 +1,9 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.ruff_cache/
 .venv/
 venv/
-.env
-.env.*
 *.db
-*.db-*
-*.sqlite*
-node_modules/
-.coverage
+*.sqlite3
+.env
 .DS_Store
-*.log
