@@ -1,0 +1,90 @@
+name: GREY ZONE CI (Compile, Lint & E2E)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies and lint tools
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install fastapi uvicorn[standard] pydantic sqlalchemy pytest httpx
+          fi
+          pip install ruff || echo "ruff wheel unavailable; fallback lint check will run"
+
+      - name: Python compile check (compileall)
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m compileall -q -x "(\.git|\.venv|venv|__pycache__)" .
+
+      - name: Python lint check (ruff + fallback syntax/style check)
+        env:
+          PYTHONPATH: .
+        run: |
+          if command -v ruff >/dev/null 2>&1; then
+            ruff check .
+          else
+            python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          errors = []
+          for path in sorted(Path(".").rglob("*.py")):
+              if any(part in {".git", ".venv", "venv", "__pycache__"} for part in path.parts):
+                  continue
+              src = path.read_text(encoding="utf-8")
+              try:
+                  ast.parse(src, filename=str(path))
+              except SyntaxError as exc:
+                  errors.append(f"{path}:{exc.lineno}: SyntaxError: {exc.msg}")
+                  continue
+              for idx, line in enumerate(src.splitlines(), start=1):
+                  if "\t" in line:
+                      errors.append(f"{path}:{idx}: tab character found")
+                  if line.endswith(" ") or line.endswith("\t"):
+                      errors.append(f"{path}:{idx}: trailing whitespace")
+
+          if errors:
+              print("\n".join(errors))
+              raise SystemExit(1)
+          print("Fallback Python lint check passed.")
+          PY
+          fi
+
+      - name: Run test_grey_zone_e2e.py
+        env:
+          PYTHONPATH: .
+        run: |
+          if [ -f test_grey_zone_e2e.py ]; then
+            pytest -v test_grey_zone_e2e.py
+          elif [ -f tests/test_grey_zone_e2e.py ]; then
+            pytest -v tests/test_grey_zone_e2e.py
+          else
+            echo "Error: test_grey_zone_e2e.py not found in repository root or tests/" >&2
+            exit 1
+          fi
