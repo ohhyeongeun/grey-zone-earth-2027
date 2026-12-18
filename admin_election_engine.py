@@ -166,6 +166,10 @@ class AdminElectionEngine:
             if not su:
                 raise HTTPException(status_code=404, detail=f"행정구역을 찾을 수 없습니다: {unit_id}")
 
+            if su["adm_level"]==3:
+                raise HTTPException(400,"선출직은 ADM2 이상입니다.")
+            if conn.execute(text("SELECT 1 FROM sim_elections WHERE world_id=:w AND unit_id=:u AND status='VOTING'"),{"w":world_id,"u":unit_id}).scalar():
+                raise HTTPException(409,"이미 투표 중입니다.")
             is_stagnant = (
                 su["active_leader_char_id"] is None
                 or (int(w["tick_count"]) - int(su["last_leader_active_tick"])) >= inactivity_threshold_ticks
@@ -208,6 +212,10 @@ class AdminElectionEngine:
             if not elc or elc["status"] not in ("CAMPAIGNING", "VOTING"):
                 raise HTTPException(status_code=400, detail="출마 가능한 선거 상태가 아닙니다.")
 
+            if conn.execute(text("SELECT 1 FROM sim_election_candidates WHERE election_id=:e AND character_id=:c"),{"e":election_id,"c":character_id}).scalar():
+                raise HTTPException(409,"이미 등록된 후보입니다.")
+            if not conn.execute(text("UPDATE sim_characters SET personal_cash=personal_cash-:b WHERE world_id=:w AND character_id=:c AND is_alive=1 AND personal_cash>=:b"),{"w":world_id,"c":character_id,"b":budget}).rowcount:
+                raise HTTPException(400,"후보 자격 또는 예산을 확인하세요.")
             conn.execute(
                 text("""
                     INSERT INTO sim_election_candidates
@@ -228,13 +236,20 @@ class AdminElectionEngine:
                 text("SELECT current_date FROM sim_worlds WHERE world_id = :wid"),
                 {"wid": world_id},
             ).scalar_one()
-            conn.execute(
+            if not conn.execute(text("""SELECT 1 FROM sim_elections e JOIN sim_election_candidates c USING(election_id)
+                JOIN sim_players p ON p.world_id=e.world_id WHERE e.world_id=:w AND e.status='VOTING'
+                AND e.election_id=:e AND c.character_id=:c AND p.player_id=:p"""),
+                {"w":world_id,"e":election_id,"c":candidate_char_id,"p":voter_player_id}).scalar():
+                raise HTTPException(409,"유효한 투표 대상이 아닙니다.")
+            vote=conn.execute(
                 text("""
-                    INSERT INTO sim_election_votes (election_id, voter_player_id, candidate_char_id, cast_at_date)
+                    INSERT OR IGNORE INTO sim_election_votes (election_id, voter_player_id, candidate_char_id, cast_at_date)
                     VALUES (:eid, :vpid, :ccid, :gdate)
                 """),
                 {"eid": election_id, "vpid": voter_player_id, "ccid": candidate_char_id, "gdate": game_date},
             )
+            if not vote.rowcount:
+                raise HTTPException(409,"이미 투표했습니다.")
             conn.execute(
                 text("""
                     UPDATE sim_election_candidates
@@ -276,7 +291,7 @@ class AdminElectionEngine:
             if not cands:
                 raise HTTPException(status_code=400, detail="등록된 후보자가 없습니다.")
 
-            rng = random.Random(hash(election_id) & 0xFFFFFFFF)
+            rng = random.Random(f"{elc['unit_id']}:{elc['opened_at_date']}")
             tally: list[dict[str, Any]] = []
             for c in cands:
                 # AI 시민 표심 = 평판 + 실적 + 선거 자금 + 약간의 선거 변동성
@@ -315,10 +330,10 @@ class AdminElectionEngine:
             conn.execute(
                 text("""
                     UPDATE sim_admin_units
-                    SET active_leader_char_id = :win, last_leader_active_tick = :tc
+                    SET active_leader_char_id = :win, last_leader_active_tick = :tc,term_end_date=date(:today,'+4 years')
                     WHERE world_id = :wid AND unit_id = :uid
                 """),
-                {"win": winner_id, "tc": int(elc["tick_count"]), "wid": world_id, "uid": elc["unit_id"]},
+                {"today":elc["current_date"],"win": winner_id, "tc": int(elc["tick_count"]), "wid": world_id, "uid": elc["unit_id"]},
             )
 
             # 2) 당선자 공직 커리어를 선출직 수장으로 승격 (국가 대선이면 sim_countries 통제권도 연동)
@@ -430,7 +445,9 @@ async def register_candidate_api(world_id: str, election_id: str, req: Candidate
 
 
 @admin_election_router.post("/elections/{election_id}/vote")
-async def cast_vote_api(world_id: str, election_id: str, req: VoteReq) -> dict[str, Any]:
+async def cast_vote_api(world_id: str, election_id: str, req: VoteReq,manager:WorldConnectionManager=Depends(get_ws_manager)) -> dict[str, Any]:
+    if not await manager.online(world_id,req.voter_player_id):
+        raise HTTPException(403,"온라인 참가자만 투표할 수 있습니다.")
     eng = AdminElectionEngine(tick_orchestrator.db_engine)
     return await run_in_threadpool(eng.cast_online_vote, world_id, election_id, req.voter_player_id, req.candidate_char_id)
 
@@ -445,3 +462,15 @@ async def finalize_election_api(
     res = await run_in_threadpool(eng.finalize_election, world_id, election_id)
     await manager.broadcast_world(world_id, "ELECTION_RESULT", res)
     return res
+
+
+@admin_election_router.get("/elections")
+def elections(world_id:str):
+    with tick_orchestrator.db_engine.connect() as conn:
+        return [dict(row) for row in conn.execute(text("""
+        SELECT e.election_id,u.name_ko,c.character_id,c.pledge_summary,p.full_name
+        FROM sim_elections e JOIN rw_admin_units u USING(unit_id)
+        LEFT JOIN sim_election_candidates c USING(election_id)
+        LEFT JOIN sim_characters p ON p.character_id=c.character_id AND p.world_id=e.world_id
+        WHERE e.world_id=:w AND e.status='VOTING' ORDER BY e.opened_at_date DESC
+        """),{"w":world_id}).mappings()]

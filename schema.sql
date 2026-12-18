@@ -548,14 +548,10 @@ SELECT
     m.game_date,
     m.sim_value,
     (
-        SELECT o.numeric_value
-        FROM rw_observations o
-        WHERE o.entity_id = m.entity_id
-          AND o.metric_code = m.metric_code
-          AND o.reference_date <= s.real_data_cutoff
-          AND o.data_type IN ('OBSERVED', 'ESTIMATED', 'FORECAST')
-        ORDER BY o.reference_date DESC
-        LIMIT 1
+        SELECT json_extract(b.provenance_json, '$.' || m.metric_code || '.raw_value')
+        FROM snap_country_baselines b
+        WHERE b.snapshot_id=w.snapshot_id AND b.country_id=m.entity_id
+        AND json_extract(b.provenance_json, '$.' || m.metric_code || '.data_type') IN ('OBSERVED','ESTIMATED')
     ) AS initial_real_value,
     (
         SELECT o2.numeric_value
@@ -563,8 +559,10 @@ SELECT
         WHERE o2.entity_id = m.entity_id
           AND o2.metric_code = m.metric_code
           AND o2.reference_date <= m.game_date
+          AND o2.reference_date > s.real_data_cutoff
+          AND substr(coalesce(o2.published_at,o2.collected_at),1,10) <= m.game_date
           AND o2.data_type = 'OBSERVED'
-        ORDER BY o2.reference_date DESC
+        ORDER BY o2.reference_date DESC, o2.published_at DESC, o2.obs_id DESC
         LIMIT 1
     ) AS latest_real_observed_value
 FROM sim_metric_history m

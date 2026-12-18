@@ -186,6 +186,20 @@ class SnapshotInitializer:
                 },
             )
 
+            conn.execute(text("""
+                INSERT INTO snap_province_baselines(snapshot_id,province_id,owner_country_id,core_countries_json)
+                SELECT :s,province_id,country_id,json_array(country_id) FROM rw_provinces
+            """),{"s":snapshot_id})
+            conn.execute(text("""
+                INSERT INTO sim_provinces(world_id,province_id,owner_country_id,controller_country_id,core_countries_json)
+                SELECT :w,province_id,owner_country_id,owner_country_id,core_countries_json
+                FROM snap_province_baselines WHERE snapshot_id=:s
+            """),{"w":world_id,"s":snapshot_id})
+            conn.execute(text("""
+                INSERT INTO sim_admin_units(world_id,unit_id,owner_country_id,controller_country_id)
+                SELECT :w,unit_id,country_id,country_id FROM rw_admin_units
+            """),{"w":world_id})
+
             # 3) rw_entities에서 국가·자치지역, 해상 관문, 공개 기업 로드
             country_rows = conn.execute(
                 text("""
@@ -528,7 +542,9 @@ class SnapshotInitializer:
                        reference_date, source_id, source_record_id, data_type
                 FROM rw_observations
                 WHERE reference_date <= :cutoff
-                ORDER BY reference_date DESC, published_at DESC
+                  AND substr(COALESCE(published_at,collected_at),1,10) <= :cutoff
+                  AND data_type != 'SIMULATED'
+                ORDER BY reference_date DESC, published_at DESC, obs_id DESC
             """),
             {"cutoff": real_data_cutoff},
         ).mappings().all()
@@ -575,6 +591,7 @@ class SnapshotInitializer:
                     "source_id": obs["source_id"],
                     "source_record_id": obs["source_record_id"],
                     "reference_date": obs["reference_date"],
+                    "raw_value": obs["numeric_value"],
                     "unit": obs["unit"],
                     "currency": obs["currency"],
                 }

@@ -723,6 +723,8 @@ async def evaluate_progression_and_notify(
     - WORLD_UPDATE: Tier 4 이상 대국/메가코프/킹메이커 등극 시 월드 전체 공표
     """
     req = req or EvaluateProgressionRequest()
+    if req.bonus_xp or req.bonus_renown:
+        raise HTTPException(403,"서버만 추가 보상을 지급할 수 있습니다.")
     res = await run_in_threadpool(
         prog.evaluate_player_progression,
         world_id,

@@ -45,6 +45,8 @@ def db_engine() -> Engine:
     raw_conn = engine.raw_connection()
     try:
         raw_conn.executescript(ddl)
+        for file in ("schema_provinces.sql","schema_admin_hierarchy.sql"):
+            raw_conn.executescript(schema_path.with_name(file).read_text("utf8"))
         raw_conn.commit()
     finally:
         raw_conn.close()
@@ -565,15 +567,15 @@ def test_09_local_server_and_dilemma_catalog(tmp_path, monkeypatch):
             assert len(load_dilemma_catalog()) == 20
             assert all(len(card["options"]) >= 2 for card in load_dilemma_catalog().values())
             with engine.connect() as c:
-                assert c.scalar(text("SELECT count(*) FROM rw_entities")) == 202
-                assert c.scalar(text("SELECT count(*) FROM rw_observations WHERE data_type='SIMULATED'")) == 404
+                assert c.scalar(text("SELECT count(*) FROM rw_entities")) == 220
+                assert c.scalar(text("SELECT count(*) FROM rw_observations WHERE data_type IN ('OBSERVED','UNKNOWN')")) == 404
             world = api.post("/api/worlds/initialize", json={
                 "world_name": "Korea demo", "account_handle": "test_player", "role_type": "NATION",
                 "country_id": "KOR", "start_date": "2027-01-01", "real_data_cutoff": "2026-12-31",
             })
             assert world.status_code == 201, world.text
             result = world.json()
-            assert result["nation_briefing"]["gdp_nominal_usd_bn"] == 1950
+            assert result["nation_briefing"]["gdp_nominal_usd_bn"] == pytest.approx(1843.94956583)
             base = "/api/worlds/" + result["world_id"] + "/dilemmas/"
             player = result["player_id"]
             for code, card in load_dilemma_catalog().items():
@@ -588,3 +590,71 @@ def test_09_local_server_and_dilemma_catalog(tmp_path, monkeypatch):
             assert api.get("/").status_code == 200
     finally:
         engine.dispose()
+
+
+def test_10_multiplayer_election(tmp_path,monkeypatch):
+    import main
+    from seed_world_entities import prepare_database
+    engine=create_engine("sqlite:///"+str(tmp_path/"room.db"))
+    monkeypatch.setattr(tick_orchestrator,"db_engine",engine)
+    monkeypatch.setattr(world_onboarding_api,"_engine",engine)
+    prepare_database(engine)
+    with TestClient(main.app) as api:
+        assert api.get("/health").json()["status"]=="ok"
+        req={"world_name":"Twin City","country_id":"KOR","role_type":"INDIVIDUAL","account_handle":"mayor","is_multiplayer":True}
+        host=api.post("/api/worlds/initialize",json=req).json()
+        wid=host["world_id"]
+        root="/api/worlds/"+wid
+        guest=api.post(root+"/join",json={**req,"account_handle":"voter"}).json()
+        cid=host["individual_briefing"]["character_id"]
+        pid=guest["player_id"]
+        assert pid!=host["player_id"]
+        with engine.connect() as db:
+            for table,n in [("sim_provinces",20),("sim_admin_units",224),("sim_maritime_chokepoints",10),("sim_corporations",8)]:
+                assert db.scalar(text(f"SELECT COUNT(*) FROM {table}"))==n
+            assert not db.execute(text("PRAGMA foreign_key_check")).all()
+        path=root+"/admin/"
+        assert api.post(path+"career/join",json={"character_id":cid,"adm3_unit_id":"KOR-30-230-540"}).json()["rank_level"]==1
+        assert api.post(path+"career/"+cid+"/work").status_code==200
+        eid=api.post(path+"elections/open?unit_id=KOR-30-230").json()["election_id"]
+        election=path+"elections/"+eid
+        assert api.post(election+"/candidates",json={"character_id":cid,"pledge":"공원 조성"}).status_code==200
+        assert api.get(path+"elections").json()[0]["character_id"]==cid
+        ballot={"voter_player_id":pid,"candidate_char_id":cid}
+        assert api.post(election+"/vote",json=ballot).status_code==403
+        with api.websocket_connect(f"/ws/worlds/{wid}?player_id={pid}") as ws:
+            assert ws.receive_json()["type"]=="WORLD_SYNC"
+            assert ws.receive_json()["type"]=="PRESENCE"
+            assert api.post(election+"/vote",json=ballot).status_code==200
+            assert api.post(election+"/vote",json=ballot).status_code==409
+            assert api.post(election+"/finalize").json()["winner_char_id"]==cid
+            assert ws.receive_json()["type"]=="ELECTION_RESULT"
+            assert api.post(election+"/vote",json=ballot).status_code==409
+        assert api.post(root+"/players/"+pid+"/progression/evaluate",json={"bonus_xp":999}).status_code==403
+    engine.dispose()
+
+
+def test_11_session_and_territory(tmp_path,monkeypatch):
+    import main
+    engine=create_engine("sqlite:///"+str(tmp_path/"province.db"))
+    monkeypatch.setattr(tick_orchestrator,"db_engine",engine)
+    monkeypatch.setattr(world_onboarding_api,"_engine",engine)
+    with TestClient(main.app) as api:
+        player=api.post("/api/worlds/initialize",json={"world_name":"Campaign","account_handle":"leader","role_type":"NATION","country_id":"JPN"}).json()
+        wid=player["world_id"]
+        path="/api/worlds/"+wid+"/provinces/KOR-30/"
+        body={"attacker_country_id":"JPN","offensive_power":100}
+        assert api.post(path+"occupy",json=body).status_code==403
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE sim_bilateral_relations SET escalation_stage=4 WHERE country_a='JPN' AND country_b='KOR'"))
+        for _ in range(10):
+            res=api.post(path+"occupy",json=body)
+            assert res.status_code==200,res.text
+            if res.json()["captured_this_step"]:
+                break
+        assert res.json()["owner_country_id"]=="KOR"
+        assert res.json()["controller_country_id"]=="JPN"
+        assert api.post(path+"annex").json()["new_owner"]=="JPN"
+        api.cookies.clear()
+        assert api.get("/api/worlds/"+wid+"/players/"+player["player_id"]+"/briefing").status_code==403
+    engine.dispose()

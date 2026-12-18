@@ -51,6 +51,10 @@ class WorldConnectionManager:
         self._lock = asyncio.Lock()
         self._send_timeout_sec = send_timeout_sec
 
+    async def online(self,world_id,player_id):
+        async with self._lock:
+            return bool(self._rooms.get(world_id,{}).get(player_id))
+
     async def register(self, session: ConnectionSession) -> list[dict[str, str]]:
         """세션을 월드 룸에 등록하고 현재 접속 중인 플레이어 목록을 반환."""
         async with self._lock:

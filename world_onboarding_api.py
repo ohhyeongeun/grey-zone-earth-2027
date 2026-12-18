@@ -5,7 +5,8 @@ import os
 from datetime import date
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sessions import issue
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import Connection, Engine, create_engine, text
 
@@ -366,8 +367,19 @@ class WorldOnboardingService:
         )
         init_res = self.initializer.create_world_from_real_data(init_cfg)
 
+        return self.add_player(req,init_res.world_id,{
+            "unknown_metrics_count":init_res.unknown_metrics_count,
+            "breakdown":init_res.provenance_summary,
+        })
+
+    def add_player(self,req,world_id,summary=None):
         # 3) 플레이어 역할별 엔티티(국가/개인/기업/가문/기관) 및 진행도(Tier 1) 등록
         with self.engine.begin() as conn:
+            if summary is None:
+                world=conn.execute(text("SELECT is_multiplayer,current_date FROM sim_worlds WHERE world_id=:w"),{"w":world_id}).mappings().first()
+                if not world or not world["is_multiplayer"] or req.role_type!="INDIVIDUAL":
+                    raise HTTPException(403,"멀티플레이 월드에 개인 역할로 참여하세요.")
+                req=req.model_copy(update={"start_date":world["current_date"],"corporation_setup":None,"dynasty_setup":None})
             player_id = new_id("plr")
             controlled_id = req.country_id
             subject_type = "PLAYER"
@@ -382,8 +394,10 @@ class WorldOnboardingService:
                     JOIN sim_demographics sd ON sd.world_id = sc.world_id AND sd.country_id = sc.country_id
                     WHERE sc.world_id = :wid AND sc.country_id = :cid
                 """),
-                {"wid": init_res.world_id, "cid": req.country_id},
-            ).mappings().one()
+                {"wid": world_id, "cid": req.country_id},
+            ).mappings().first()
+            if not country_row:
+                raise HTTPException(404,"국가가 없습니다.")
 
             total_pop_m = max(0.01, float(country_row["pop_youth_m"]) + float(country_row["pop_working_m"]) + float(country_row["pop_elderly_m"]))
             gdp_per_capita = (float(country_row["gdp_nominal"]) * 1000.0) / total_pop_m
@@ -391,7 +405,7 @@ class WorldOnboardingService:
             if req.role_type == "NATION":
                 conn.execute(
                     text("UPDATE sim_countries SET is_player_controlled = 1 WHERE world_id = :wid AND country_id = :cid"),
-                    {"wid": init_res.world_id, "cid": req.country_id},
+                    {"wid": world_id, "cid": req.country_id},
                 )
                 controlled_id = req.country_id
                 subject_type = "NATION"
@@ -413,7 +427,7 @@ class WorldOnboardingService:
                                 :major, :ctitle, :cash, 0.0, 55.0, :skills)
                     """),
                     {
-                        "cid": created_char_id, "wid": init_res.world_id,
+                        "cid": created_char_id, "wid": world_id,
                         "nat": req.country_id, "res": req.country_id,
                         "fname": c_setup.full_name, "byear": c_setup.birth_year,
                         "major": c_setup.education_major, "ctitle": bg["title"],
@@ -439,7 +453,7 @@ class WorldOnboardingService:
                                     :cash, :debt, :mcap, :blog, 0.0)
                         """),
                         {
-                            "cid": created_corp_id, "wid": init_res.world_id,
+                            "cid": created_corp_id, "wid": world_id,
                             "cname": corp_cfg.corp_name, "ind": corp_cfg.industry,
                             "hq": req.country_id, "stage": corp_cfg.initial_stage,
                             "rev": round(cap * 0.35, 4), "cogs": round(cap * 0.18, 4),
@@ -465,7 +479,7 @@ class WorldOnboardingService:
                             VALUES (:did, :wid, :dname, :hq, :head, :aum, :veh, :pat, 5.0, :fdate)
                         """),
                         {
-                            "did": created_dynasty_id, "wid": init_res.world_id,
+                            "did": created_dynasty_id, "wid": world_id,
                             "dname": d_cfg.dynasty_name, "hq": req.country_id,
                             "head": created_char_id, "aum": d_cfg.initial_aum_bn,
                             "veh": d_cfg.governance_vehicle,
@@ -495,7 +509,7 @@ class WorldOnboardingService:
                                         'FINANCE', '가문 후계자', 50000.0, 0.0, 60.0, :skills)
                             """),
                             {
-                                "cid": heir_id, "wid": init_res.world_id,
+                                "cid": heir_id, "wid": world_id,
                                 "nat": req.country_id, "res": req.country_id,
                                 "fname": d_cfg.heir_name, "byear": d_cfg.heir_birth_year,
                                 "skills": json.dumps(heir_skills),
@@ -520,7 +534,7 @@ class WorldOnboardingService:
                             (world_id, holder_type, holder_id, target_corp_id, equity_pct, voting_pct)
                             VALUES (:wid, :htype, :hid, :tcid, 80.0, 80.0)
                         """),
-                        {"wid": init_res.world_id, "htype": holder_type, "hid": holder_id, "tcid": created_corp_id},
+                        {"wid": world_id, "htype": holder_type, "hid": holder_id, "tcid": created_corp_id},
                     )
 
             # 4) sim_players 및 Tier 1 sim_progression 생성
@@ -530,10 +544,10 @@ class WorldOnboardingService:
                     INSERT INTO sim_players
                     (player_id, world_id, account_handle, role_type, controlled_id,
                      selected_goals_json, tutorial_state_json, joined_at_tick)
-                    VALUES (:pid, :wid, :handle, :rtype, :ctrl, '[]', :tut, 0)
+                    VALUES (:pid, :wid, :handle, :rtype, :ctrl, '[]', :tut, (SELECT tick_count FROM sim_worlds WHERE world_id=:wid))
                 """),
                 {
-                    "pid": player_id, "wid": init_res.world_id,
+                    "pid": player_id, "wid": world_id,
                     "handle": req.account_handle, "rtype": req.role_type,
                     "ctrl": controlled_id, "tut": json.dumps(tutorial_init),
                 },
@@ -546,7 +560,7 @@ class WorldOnboardingService:
                     VALUES (:prid, :wid, :stype, :sid, 1, 0.0, 10.0, :unlocks, '[]')
                 """),
                 {
-                    "prid": new_id("prg"), "wid": init_res.world_id,
+                    "prid": new_id("prg"), "wid": world_id,
                     "stype": subject_type, "sid": controlled_id if subject_type != "PLAYER" else player_id,
                     "unlocks": json.dumps(TIER1_UNLOCKS[req.role_type]),
                 },
@@ -554,12 +568,9 @@ class WorldOnboardingService:
 
             return self._build_start_briefing(
                 conn=conn,
-                world_id=init_res.world_id,
+                world_id=world_id,
                 player_id=player_id,
-                provenance_override={
-                    "unknown_metrics_count": init_res.unknown_metrics_count,
-                    "breakdown": init_res.provenance_summary,
-                },
+                provenance_override=summary,
             )
 
     def get_start_briefing(self, world_id: str, player_id: str) -> StartBriefing:
@@ -938,6 +949,7 @@ onboarding_router = APIRouter(prefix="/api/worlds", tags=["World Onboarding & Br
 
 @onboarding_router.post("/initialize", response_model=StartBriefing, status_code=201)
 def initialize_world(
+    response: Response,
     req: WorldInitializeRequest,
     svc: WorldOnboardingService = Depends(get_onboarding_service),
 ) -> StartBriefing:
@@ -947,7 +959,7 @@ def initialize_world(
     2) 국가/개인/기업/가문 초기 엔티티 및 Tier 1 해금 상태 등록
     3) 역할별 시작 브리핑 및 선택 가능 장기 목표(최소 3~7종) 반환
     """
-    return svc.initialize_world_and_player(req)
+    return issue(response,svc.initialize_world_and_player(req))
 
 
 @onboarding_router.get("/{world_id}/players/{player_id}/briefing", response_model=StartBriefing)
@@ -969,3 +981,8 @@ def register_selected_goals(
 ) -> RegisterGoalsResponse:
     """선택한 장기 목표(1~3개)를 확정하고 상시 마일스톤 트래커(sim_progression)에 등록."""
     return svc.register_initial_goals(world_id, player_id, req)
+
+
+@onboarding_router.post("/{world_id}/join",response_model=StartBriefing,status_code=201)
+def join_world(response:Response,world_id:str,req:WorldInitializeRequest,svc:WorldOnboardingService=Depends(get_onboarding_service)):
+    return issue(response,svc.add_player(req,world_id))
