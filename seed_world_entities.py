@@ -1,6 +1,7 @@
 """WDI 2023 seed and scenario geography. Run against SQLite."""
 import json
 from pathlib import Path
+
 from sqlalchemy import Engine
 
 ROOT=Path(__file__).resolve().parent

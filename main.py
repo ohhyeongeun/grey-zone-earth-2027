@@ -1,9 +1,8 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Depends
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sessions import authorize
 from fastapi.responses import FileResponse
 
 import tick_orchestrator
@@ -12,6 +11,7 @@ from demo_database import prepare_database
 from dilemma_resolver import dilemma_router
 from progression_engine import progression_router
 from province_engine import province_router
+from sessions import authorize
 from tick_orchestrator import router as tick_router
 from world_onboarding_api import onboarding_router
 from ws_broadcaster import ws_router
