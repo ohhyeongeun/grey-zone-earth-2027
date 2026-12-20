@@ -1,3 +1,5 @@
+[한국어](README.md) | [English](README.en.md) | [简体中文](README.zh.md)
+
 # GREY ZONE · EARTH 2027
 
 ![기업가, 국가원수, 공무원, 분석관, 외교관](frontend/careers.webp)
